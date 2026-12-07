@@ -1827,25 +1827,53 @@
     async function saveSettingsToDb(payload) {
       const nextSettings = { ...state.settings, ...payload };
       if (sb && state.isAdmin) {
-        const { data, error } = await sb
-          .from("restaurant_settings")
-          .upsert({ id: 1, ...payload }, { onConflict: "id" })
-          .select()
-          .maybeSingle();
+        let workingPayload = { ...payload };
+        let removedCols = [];
+        let lastError = null;
+        let savedData = null;
 
-        if (error) {
-          showToast("تعذر الحفظ في Supabase: " + error.message);
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const { data, error } = await sb
+            .from("restaurant_settings")
+            .upsert({ id: 1, ...workingPayload }, { onConflict: "id" })
+            .select()
+            .maybeSingle();
+
+          if (!error) {
+            savedData = data;
+            lastError = null;
+            break;
+          }
+
+          lastError = error;
+          const match = error.message && error.message.match(/Could not find the '([^']+)' column/);
+          if (match && match[1] && Object.prototype.hasOwnProperty.call(workingPayload, match[1])) {
+            removedCols.push(match[1]);
+            delete workingPayload[match[1]];
+          } else {
+            break;
+          }
+        }
+
+        if (lastError) {
+          showToast("تعذر الحفظ في Supabase: " + lastError.message);
           return;
         }
-        if (data) {
-          state.settings = { ...state.settings, ...data };
+
+        state.settings = savedData ? { ...state.settings, ...savedData } : { ...state.settings, ...workingPayload };
+        saveLocalCache();
+        applyThemeAndBanner();
+        renderCart();
+
+        if (removedCols.length) {
+          showToast("تم الحفظ؛ يُرجى تشغيل كود SQL لإضافة الأعمدة الناقصة: " + removedCols.join(", "));
         } else {
-          state.settings = nextSettings;
+          showToast("تم حفظ التعديلات بنجاح");
         }
-      } else {
-        state.settings = nextSettings;
+        return;
       }
 
+      state.settings = nextSettings;
       saveLocalCache();
       applyThemeAndBanner();
       renderCart();
