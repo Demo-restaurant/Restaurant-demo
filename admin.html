@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة المطعم — Backend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #e86822;
+      --primary-hover: #cf5614;
+      --primary-soft: rgba(232, 104, 34, 0.12);
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f6;
+      --text: #181a1f;
+      --muted: #646b78;
+      --border: #e5e8ee;
+      --danger: #d93829;
+      --success: #169c57;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Cairo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 40px; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .site-header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+    .header-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0; }
+    .brand-title { font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { font-size: 0.82rem; color: var(--muted); }
+    .btn { height: 38px; padding: 0 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { border: 1px solid var(--border); background: var(--surface); }
+    .btn-outline.active-tab { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .btn-danger { background: rgba(217, 56, 41, 0.12); color: var(--danger); }
+    .btn-sm { height: 32px; padding: 0 10px; font-size: 0.8rem; }
+    .login-card { max-width: 420px; margin: 48px auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 20px 0 16px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .admin-section { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .admin-section.active { display: block; }
+    .admin-subbox { border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+    .admin-subbox h4 { font-size: 0.96rem; font-weight: 800; margin-bottom: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .form-group label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    .input, .select, .textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 0.9rem; outline: none; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .preview-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+    .logo-preview-box { width: 64px; height: 64px; border-radius: 14px; border: 1px dashed var(--border); background: var(--surface); display: grid; place-items: center; overflow: hidden; font-weight: 800; color: var(--primary); }
+    .logo-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; }
+    .color-presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+    .color-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; }
+    .color-swatch.selected { border-color: var(--text); transform: scale(1.1); }
+    .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; z-index: 80; display: none; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <div class="brand-title">لوحة التحكم الخلفية (Admin Backend)</div>
+        <div class="brand-sub">إدارة المنيو والطلبات والبانر واللوجو في Supabase</div>
+      </div>
+      <button id="logoutBtn" class="btn btn-outline btn-sm" style="display:none;">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="loginBox" class="container">
+    <div class="login-card">
+      <h2 style="font-size:1.15rem; font-weight:800; margin-bottom:6px;">تسجيل دخول الإدارة</h2>
+      <p class="brand-sub" style="margin-bottom:14px;">هذه الصفحة مخصصة للإدارة فقط ولا تظهر في واجهة العملاء.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input id="loginEmail" type="email" class="input" required placeholder="Admin@restaurant.com" />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input id="loginPassword" type="password" class="input" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">دخول لوحة التحكم</button>
+      </form>
+    </div>
+  </div>
+
+  <main id="dashboardBox" class="container" style="display:none;">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الطلبات</div>
+        <div id="statOrdersCount" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">إجمالي المبيعات</div>
+        <div id="statRevenue" class="stat-value">0.00 ج.م</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">أصناف المنيو</div>
+        <div id="statItemsCount" class="stat-value">0</div>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="btn btn-outline active-tab" data-tab="ordersTab">الطلبات</button>
+      <button class="btn btn-outline" data-tab="itemsTab">الأصناف</button>
+      <button class="btn btn-outline" data-tab="categoriesTab">الأقسام</button>
+      <button class="btn btn-outline" data-tab="bannerThemeTab">البانر واللوجو والألوان</button>
+      <button class="btn btn-outline" data-tab="settingsTab">إعدادات المطعم</button>
+    </div>
+
+    <div id="ordersTab" class="admin-section active">
+      <h3>إدارة الطلبات</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم</th>
+              <th>العميل</th>
+              <th>النوع</th>
+              <th>الإجمالي</th>
+              <th>الحالة</th>
+              <th>تفاصيل</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="itemsTab" class="admin-section">
+      <h3>إضافة / تعديل صنف</h3>
+      <form id="itemForm">
+        <input type="hidden" id="itemId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>اسم الصنف</label>
+            <input id="itemName" class="input" required />
+          </div>
+          <div class="form-group">
+            <label>القسم</label>
+            <select id="itemCategory" class="select"></select>
+          </div>
+          <div class="form-group">
+            <label>السعر (ج.م)</label>
+            <input id="itemPrice" type="number" step="0.01" min="0" class="input" required />
+          </div>
+          <div class="form-group">
+            <label>سعر العرض (اختياري)</label>
+            <input id="itemDiscountPrice" type="number" step="0.01" min="0" class="input" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>رابط الصورة</label>
+            <input id="itemImageUrl" class="input" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label>أو رفع صورة إلى Supabase Storage</label>
+            <input id="itemImageFile" type="file" accept="image/*" class="input" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>الوصف</label>
+          <textarea id="itemDesc" rows="2" class="textarea"></textarea>
+        </div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px;">
+          <label><input id="itemAvailable" type="checkbox" checked /> متاح للطلب</label>
+          <label><input id="itemFeatured" type="checkbox" /> صنف مميز</label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">حفظ الصنف</button>
+          <button type="button" id="resetItemFormBtn" class="btn btn-outline">جديد</button>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الصنف</th>
+              <th>القسم</th>
+              <th>السعر</th>
+              <th>الحالة</th>
+              <th>تحكم</th>
+            </tr>
+          </thead>
+          <tbody id="adminItemsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="categoriesTab" class="admin-section">
+      <h3>إدارة الأقسام</h3>
+      <form id="categoryForm" class="form-grid" style="align-items:end;">
+        <div class="form-group">
+          <label>اسم القسم</label>
+          <input id="categoryName" class="input" required />
+        </div>
+        <div class="form-group">
+          <label>الترتيب</label>
+          <input id="categoryOrder" type="number" class="input" value="1" />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary">إضافة قسم</button>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>القسم</th>
+              <th>الترتيب</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="adminCategoriesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="bannerThemeTab" class="admin-section">
+      <h3>التحكم في اللوجو والبانر الإعلاني والألوان</h3>
+      <form id="bannerThemeForm">
+        <div class="admin-subbox">
+          <h4>1. لوجو التطبيق</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>رابط صورة اللوجو</label>
+              <input id="logoUrlInput" class="input" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label>أو رفع لوجو (Supabase Storage)</label>
+              <input id="logoFileInput" type="file" accept="image/*" class="input" />
+            </div>
+          </div>
+          <div class="preview-row">
+            <div id="logoPreviewBox" class="logo-preview-box">م</div>
+            <button type="button" id="clearLogoBtn" class="btn btn-danger btn-sm">إزالة صورة اللوجو</button>
+          </div>
+        </div>
+
+        <div class="admin-subbox">
+          <h4>2. البانر الإعلاني الرئيسي</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label><input id="heroEnabledInput" type="checkbox" checked /> تفعيل البانر الرئيسي</label>
+            </div>
+            <div class="form-group">
+              <label>شارة البانر</label>
+              <input id="heroBadgeInput" class="input" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>العنوان الرئيسي</label>
+              <input id="heroTitleInput" class="input" />
+            </div>
+            <div class="form-group">
+              <label>الوصف الفرعي</label>
+              <input id="heroSubtitleInput" class="input" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>رابط صورة خلفية البانر</label>
+              <input id="heroImageUrlInput" class="input" />
+            </div>
+            <div class="form-group">
+              <label>أو رفع صورة للبانر</label>
+              <input id="heroImageFileInput" type="file" accept="image/*" class="input" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>نص الزر</label>
+              <input id="heroBtnTextInput" class="input" />
+            </div>
+            <div class="form-group">
+              <label>رابط الزر</label>
+              <input id="heroBtnUrlInput" class="input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-subbox">
+          <h4>3. الشريط الإعلاني العلوي</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label><input id="bannerEnabledInput" type="checkbox" checked /> إظهار الشريط العلوي</label>
+            </div>
+            <div class="form-group">
+              <label>شارة الشريط</label>
+              <input id="bannerBadgeInput" class="input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>نص الشريط العلوي</label>
+            <input id="bannerTextInput" class="input" />
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>نص الرابط</label>
+              <input id="bannerLinkTextInput" class="input" />
+            </div>
+            <div class="form-group">
+              <label>رابط الوجهة</label>
+              <input id="bannerLinkUrlInput" class="input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-subbox">
+          <h4>4. ألوان وثيمات التطبيق</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اللون الأساسي</label>
+              <input id="primaryColorPicker" type="color" class="input" style="height:42px; padding:4px;" value="#e86822" />
+              <div class="color-presets">
+                <button type="button" class="color-swatch selected" data-color="#e86822" style="background:#e86822;"></button>
+                <button type="button" class="color-swatch" data-color="#b91c1c" style="background:#b91c1c;"></button>
+                <button type="button" class="color-swatch" data-color="#15803d" style="background:#15803d;"></button>
+                <button type="button" class="color-swatch" data-color="#1d4ed8" style="background:#1d4ed8;"></button>
+                <button type="button" class="color-swatch" data-color="#7e22ce" style="background:#7e22ce;"></button>
+                <button type="button" class="color-swatch" data-color="#a16207" style="background:#a16207;"></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>وضع الثيم الافتراضي</label>
+              <select id="themeModeSelect" class="select">
+                <option value="light">نهاري (فاتح)</option>
+                <option value="dark">ليلي (داكن)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">حفظ اللوجو والبانر والألوان</button>
+      </form>
+    </div>
+
+    <div id="settingsTab" class="admin-section">
+      <h3>إعدادات المطعم</h3>
+      <form id="settingsForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>اسم المطعم</label>
+            <input id="setName" class="input" required />
+          </div>
+          <div class="form-group">
+            <label>وصف مختصر</label>
+            <input id="setTagline" class="input" />
+          </div>
+          <div class="form-group">
+            <label>رقم الهاتف / واتساب</label>
+            <input id="setPhone" class="input" />
+          </div>
+          <div class="form-group">
+            <label>رسوم التوصيل (ج.م)</label>
+            <input id="setDeliveryFee" type="number" step="0.01" min="0" class="input" />
+          </div>
+          <div class="form-group">
+            <label>العنوان</label>
+            <input id="setAddress" class="input" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label><input id="setIsOpen" type="checkbox" checked /> المطعم مفتوح لاستقبال الطلبات</label>
+        </div>
+        <button type="submit" class="btn btn-primary">حفظ إعدادات المطعم</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const state = { settings: {}, categories: [], items: [], orders: [] };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function formatMoney(v) { return `${Number(v || 0).toFixed(2)} ج.م`; }
+
+    function setLogoPreview(url, name) {
+      const box = document.getElementById("logoPreviewBox");
+      if (url) box.innerHTML = `<img src="${url}" alt="logo" />`;
+      else box.textContent = (name || "م").trim().charAt(0) || "م";
+    }
+
+    async function uploadImage(file, folder) {
+      if (!file) return null;
+      const clean = file.name.replace(/\s+/g, "_");
+      const path = `${folder}/${Date.now()}_${clean}`;
+      const { error } = await sb.storage.from("menu-images").upload(path, file, { upsert: true });
+      if (error) return null;
+      const { data } = sb.storage.from("menu-images").getPublicUrl(path);
+      return data?.publicUrl || null;
+    }
+
+    function fillForms() {
+      const s = state.settings;
+      setLogoPreview(s.logo_url, s.restaurant_name);
+      document.getElementById("logoUrlInput").value = s.logo_url || "";
+      document.getElementById("heroEnabledInput").checked = Boolean(s.hero_enabled);
+      document.getElementById("heroBadgeInput").value = s.hero_badge || "";
+      document.getElementById("heroTitleInput").value = s.hero_title || "";
+      document.getElementById("heroSubtitleInput").value = s.hero_subtitle || "";
+      document.getElementById("heroImageUrlInput").value = s.cover_url || "";
+      document.getElementById("heroBtnTextInput").value = s.hero_btn_text || "";
+      document.getElementById("heroBtnUrlInput").value = s.hero_btn_url || "";
+      document.getElementById("bannerEnabledInput").checked = Boolean(s.banner_enabled);
+      document.getElementById("bannerBadgeInput").value = s.banner_badge || "";
+      document.getElementById("bannerTextInput").value = s.banner_text || "";
+      document.getElementById("bannerLinkTextInput").value = s.banner_link_text || "";
+      document.getElementById("bannerLinkUrlInput").value = s.banner_link_url || "";
+      document.getElementById("primaryColorPicker").value = s.primary_color || "#e86822";
+      document.getElementById("themeModeSelect").value = s.theme_mode || "light";
+      document.getElementById("setName").value = s.restaurant_name || "";
+      document.getElementById("setTagline").value = s.tagline || "";
+      document.getElementById("setPhone").value = s.phone || "";
+      document.getElementById("setDeliveryFee").value = s.delivery_fee || 0;
+      document.getElementById("setAddress").value = s.address || "";
+      document.getElementById("setIsOpen").checked = Boolean(s.is_open);
+
+      const sel = document.getElementById("itemCategory");
+      sel.innerHTML = `<option value="">بدون قسم</option>` + state.categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+    }
+
+    function renderTables() {
+      document.getElementById("statOrdersCount").textContent = state.orders.length;
+      const rev = state.orders.filter((o) => o.status !== "cancelled").reduce((a, b) => a + Number(b.total_amount || 0), 0);
+      document.getElementById("statRevenue").textContent = formatMoney(rev);
+      document.getElementById("statItemsCount").textContent = state.items.length;
+
+      document.getElementById("ordersTableBody").innerHTML = state.orders.length ? state.orders.map((o) => `
+        <tr>
+          <td>#${o.order_number || o.id.slice(0, 5)}</td>
+          <td>${o.customer_name}<br><span class="brand-sub">${o.customer_phone}</span></td>
+          <td>${o.order_type}</td>
+          <td>${formatMoney(o.total_amount)}</td>
+          <td>
+            <select class="select" style="width:auto; padding:4px 8px;" onchange="updateOrderStatus('${o.id}', this.value)">
+              ${["pending", "confirmed", "preparing", "out_for_delivery", "completed", "cancelled"].map((st) => `
+                <option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>
+              `).join("")}
+            </select>
+          </td>
+          <td class="brand-sub">${o.customer_address || "-"}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="6" class="brand-sub">لا توجد طلبات.</td></tr>`;
+
+      document.getElementById("adminItemsTableBody").innerHTML = state.items.map((it) => {
+        const cat = state.categories.find((c) => c.id === it.category_id);
+        return `
+          <tr>
+            <td><strong>${it.name}</strong></td>
+            <td>${cat ? cat.name : "-"}</td>
+            <td>${formatMoney(it.discount_price || it.price)}</td>
+            <td>${it.is_available ? "متاح" : "غير متاح"}</td>
+            <td style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick="editItem('${it.id}')">تعديل</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteItem('${it.id}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("adminCategoriesTableBody").innerHTML = state.categories.map((c) => `
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.sort_order || 0}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteCategory('${c.id}')">حذف</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadAll() {
+      const [{ data: s }, { data: c }, { data: m }, { data: o }] = await Promise.all([
+        sb.from("restaurant_settings").select("*").eq("id", 1).maybeSingle(),
+        sb.from("categories").select("*").order("sort_order", { ascending: true }),
+        sb.from("menu_items").select("*").order("sort_order", { ascending: true }),
+        sb.from("orders").select("*").order("created_at", { ascending: false })
+      ]);
+      if (s) state.settings = s;
+      if (c) state.categories = c;
+      if (m) state.items = m;
+      if (o) state.orders = o;
+      fillForms();
+      renderTables();
+    }
+
+    async function saveSettings(payload) {
+      let body = { ...payload };
+      for (let i = 0; i < 10; i++) {
+        const { error } = await sb.from("restaurant_settings").upsert({ id: 1, ...body }, { onConflict: "id" });
+        if (!error) break;
+        const match = error.message && error.message.match(/Could not find the '([^']+)' column/);
+        if (match && match[1] && Object.prototype.hasOwnProperty.call(body, match[1])) {
+          delete body[match[1]];
+        } else {
+          showToast("خطأ: " + error.message);
+          return;
+        }
+      }
+      state.settings = { ...state.settings, ...body };
+      showToast("تم الحفظ في قاعدة البيانات");
+    }
+
+    function editItem(id) {
+      const it = state.items.find((x) => x.id === id);
+      if (!it) return;
+      document.getElementById("itemId").value = it.id;
+      document.getElementById("itemName").value = it.name;
+      document.getElementById("itemCategory").value = it.category_id || "";
+      document.getElementById("itemPrice").value = it.price;
+      document.getElementById("itemDiscountPrice").value = it.discount_price || "";
+      document.getElementById("itemImageUrl").value = it.image_url || "";
+      document.getElementById("itemDesc").value = it.description || "";
+      document.getElementById("itemAvailable").checked = Boolean(it.is_available);
+      document.getElementById("itemFeatured").checked = Boolean(it.is_featured);
+    }
+
+    async function deleteItem(id) {
+      await sb.from("menu_items").delete().eq("id", id);
+      state.items = state.items.filter((x) => x.id !== id);
+      renderTables();
+      showToast("تم حذف الصنف");
+    }
+
+    async function deleteCategory(id) {
+      await sb.from("categories").delete().eq("id", id);
+      state.categories = state.categories.filter((x) => x.id !== id);
+      fillForms();
+      renderTables();
+      showToast("تم حذف القسم");
+    }
+
+    async function updateOrderStatus(id, status) {
+      await sb.from("orders").update({ status }).eq("id", id);
+      const ord = state.orders.find((x) => x.id === id);
+      if (ord) ord.status = status;
+      showToast("تم تحديث حالة الطلب");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { showToast("بيانات الدخول غير صحيحة"); return; }
+      const { data: prof } = await sb.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+      if (prof?.role !== "admin") { showToast("هذا الحساب ليس أدمن"); return; }
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("dashboardBox").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "inline-flex";
+      await loadAll();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      location.reload();
+    });
+
+    document.querySelectorAll(".admin-tabs .btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tabs .btn").forEach((x) => x.classList.remove("active-tab"));
+        document.querySelectorAll(".admin-section").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active-tab");
+        document.getElementById(b.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".color-swatch").forEach((sw) => {
+      sw.addEventListener("click", () => {
+        document.getElementById("primaryColorPicker").value = sw.dataset.color;
+        document.querySelectorAll(".color-swatch").forEach((x) => x.classList.remove("selected"));
+        sw.classList.add("selected");
+      });
+    });
+
+    document.getElementById("clearLogoBtn").addEventListener("click", () => {
+      document.getElementById("logoUrlInput").value = "";
+      setLogoPreview("", state.settings.restaurant_name);
+    });
+
+    document.getElementById("bannerThemeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let logoUrl = document.getElementById("logoUrlInput").value.trim();
+      const logoFile = document.getElementById("logoFileInput").files?.[0];
+      if (logoFile) logoUrl = (await uploadImage(logoFile, "branding")) || logoUrl;
+
+      let coverUrl = document.getElementById("heroImageUrlInput").value.trim();
+      const heroFile = document.getElementById("heroImageFileInput").files?.[0];
+      if (heroFile) coverUrl = (await uploadImage(heroFile, "banners")) || coverUrl;
+
+      await saveSettings({
+        logo_url: logoUrl,
+        cover_url: coverUrl,
+        hero_enabled: document.getElementById("heroEnabledInput").checked,
+        hero_badge: document.getElementById("heroBadgeInput").value.trim(),
+        hero_title: document.getElementById("heroTitleInput").value.trim(),
+        hero_subtitle: document.getElementById("heroSubtitleInput").value.trim(),
+        hero_btn_text: document.getElementById("heroBtnTextInput").value.trim(),
+        hero_btn_url: document.getElementById("heroBtnUrlInput").value.trim(),
+        banner_enabled: document.getElementById("bannerEnabledInput").checked,
+        banner_badge: document.getElementById("bannerBadgeInput").value.trim(),
+        banner_text: document.getElementById("bannerTextInput").value.trim(),
+        banner_link_text: document.getElementById("bannerLinkTextInput").value.trim(),
+        banner_link_url: document.getElementById("bannerLinkUrlInput").value.trim(),
+        primary_color: document.getElementById("primaryColorPicker").value,
+        theme_mode: document.getElementById("themeModeSelect").value
+      });
+      setLogoPreview(logoUrl, state.settings.restaurant_name);
+    });
+
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await saveSettings({
+        restaurant_name: document.getElementById("setName").value.trim(),
+        tagline: document.getElementById("setTagline").value.trim(),
+        phone: document.getElementById("setPhone").value.trim(),
+        delivery_fee: Number(document.getElementById("setDeliveryFee").value || 0),
+        address: document.getElementById("setAddress").value.trim(),
+        is_open: document.getElementById("setIsOpen").checked
+      });
+    });
+
+    document.getElementById("categoryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("categoryName").value.trim();
+      const sort_order = Number(document.getElementById("categoryOrder").value || 1);
+      const { data } = await sb.from("categories").insert({ name, sort_order }).select().single();
+      if (data) state.categories.push(data);
+      document.getElementById("categoryName").value = "";
+      fillForms();
+      renderTables();
+      showToast("تم إضافة القسم");
+    });
+
+    document.getElementById("itemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("itemId").value;
+      let image_url = document.getElementById("itemImageUrl").value.trim();
+      const file = document.getElementById("itemImageFile").files?.[0];
+      if (file) image_url = (await uploadImage(file, "items")) || image_url;
+
+      const disc = document.getElementById("itemDiscountPrice").value;
+      const payload = {
+        name: document.getElementById("itemName").value.trim(),
+        category_id: document.getElementById("itemCategory").value || null,
+        price: Number(document.getElementById("itemPrice").value || 0),
+        discount_price: disc ? Number(disc) : null,
+        image_url,
+        description: document.getElementById("itemDesc").value.trim(),
+        is_available: document.getElementById("itemAvailable").checked,
+        is_featured: document.getElementById("itemFeatured").checked
+      };
+
+      if (id) {
+        await sb.from("menu_items").update(payload).eq("id", id);
+        state.items = state.items.map((x) => (x.id === id ? { ...x, ...payload } : x));
+        showToast("تم تعديل الصنف");
+      } else {
+        const { data } = await sb.from("menu_items").insert(payload).select().single();
+        if (data) state.items.push(data);
+        showToast("تم إضافة الصنف");
+      }
+      document.getElementById("itemForm").reset();
+      document.getElementById("itemId").value = "";
+      renderTables();
+    });
+
+    document.getElementById("resetItemFormBtn").addEventListener("click", () => {
+      document.getElementById("itemForm").reset();
+      document.getElementById("itemId").value = "";
+    });
+
+    (async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        const { data: prof } = await sb.from("profiles").select("role").eq("id", session.user.id).maybeSingle();
+        if (prof?.role === "admin") {
+          document.getElementById("loginBox").style.display = "none";
+          document.getElementById("dashboardBox").style.display = "block";
+          document.getElementById("logoutBtn").style.display = "inline-flex";
+          await loadAll();
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
