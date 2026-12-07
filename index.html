@@ -1426,6 +1426,48 @@
       activeView: "storefront"
     };
 
+    const CACHE_KEYS = {
+      settings: "restaurant_cache_settings_v1",
+      categories: "restaurant_cache_categories_v1",
+      items: "restaurant_cache_items_v1",
+      adminSession: "restaurant_cache_is_admin_v1"
+    };
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(CACHE_KEYS.settings, JSON.stringify(state.settings));
+        localStorage.setItem(CACHE_KEYS.categories, JSON.stringify(state.categories));
+        localStorage.setItem(CACHE_KEYS.items, JSON.stringify(state.items));
+        localStorage.setItem(CACHE_KEYS.adminSession, state.isAdmin ? "1" : "0");
+      } catch (_) {}
+    }
+
+    function loadLocalCache() {
+      try {
+        const cachedSettings = JSON.parse(localStorage.getItem(CACHE_KEYS.settings) || "null");
+        const cachedCats = JSON.parse(localStorage.getItem(CACHE_KEYS.categories) || "null");
+        const cachedItems = JSON.parse(localStorage.getItem(CACHE_KEYS.items) || "null");
+        const cachedAdmin = localStorage.getItem(CACHE_KEYS.adminSession) === "1";
+
+        if (cachedSettings && typeof cachedSettings === "object") {
+          const cleaned = Object.fromEntries(
+            Object.entries(cachedSettings).filter(([_, v]) => v !== undefined && v !== null)
+          );
+          state.settings = { ...state.settings, ...cleaned };
+        }
+        if (Array.isArray(cachedCats) && cachedCats.length) {
+          state.categories = cachedCats;
+        }
+        if (Array.isArray(cachedItems) && cachedItems.length) {
+          state.items = cachedItems;
+        }
+        if (cachedAdmin) {
+          state.isAdmin = true;
+          document.getElementById("authBtn").textContent = "خروج";
+        }
+      } catch (_) {}
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -1739,13 +1781,15 @@
     async function loadFromSupabase() {
       if (!sb) {
         document.getElementById("statConnection").textContent = "محلي";
+        saveLocalCache();
         return;
       }
       try {
-        const [{ data: settingsData }, { data: catsData }, { data: itemsData }] = await Promise.all([
+        const [{ data: settingsData }, { data: catsData }, { data: itemsData }, { data: { session } }] = await Promise.all([
           sb.from("restaurant_settings").select("*").eq("id", 1).maybeSingle(),
           sb.from("categories").select("*").order("sort_order", { ascending: true }),
-          sb.from("menu_items").select("*").order("sort_order", { ascending: true })
+          sb.from("menu_items").select("*").order("sort_order", { ascending: true }),
+          sb.auth.getSession()
         ]);
 
         if (settingsData) {
@@ -1757,13 +1801,19 @@
         if (catsData && catsData.length) state.categories = catsData;
         if (itemsData && itemsData.length) state.items = itemsData;
 
-        const { data: { user } } = await sb.auth.getUser();
-        state.user = user || null;
+        const user = session?.user || null;
+        state.user = user;
         if (user) {
           const { data: prof } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
           state.isAdmin = prof?.role === "admin";
-          document.getElementById("authBtn").textContent = "خروج";
+          document.getElementById("authBtn").textContent = state.isAdmin ? "خروج" : "دخول الأدمن";
+        } else {
+          state.isAdmin = false;
+          document.getElementById("authBtn").textContent = "دخول الأدمن";
         }
+
+        saveLocalCache();
+
         if (state.isAdmin) {
           const { data: ordersData } = await sb.from("orders").select("*").order("created_at", { ascending: false });
           if (ordersData) state.orders = ordersData;
@@ -1796,6 +1846,7 @@
         state.settings = nextSettings;
       }
 
+      saveLocalCache();
       applyThemeAndBanner();
       renderCart();
       showToast("تم حفظ التعديلات بنجاح");
@@ -1817,6 +1868,7 @@
 
     async function deleteItem(id) {
       state.items = state.items.filter((x) => x.id !== id);
+      saveLocalCache();
       renderMenu();
       renderAdminTables();
       if (sb && state.isAdmin) await sb.from("menu_items").delete().eq("id", id);
@@ -1825,6 +1877,7 @@
 
     async function deleteCategory(id) {
       state.categories = state.categories.filter((x) => x.id !== id);
+      saveLocalCache();
       if (state.selectedCategory === id) state.selectedCategory = "all";
       renderCategories();
       renderMenu();
@@ -1855,6 +1908,7 @@
         await sb.auth.signOut();
         state.user = null;
         state.isAdmin = false;
+        saveLocalCache();
         document.getElementById("authBtn").textContent = "دخول الأدمن";
         setView("storefront");
         showToast("تم تسجيل الخروج");
@@ -1880,6 +1934,7 @@
         showToast("هذا الحساب ليس لديه صلاحية أدمن");
         return;
       }
+      saveLocalCache();
       document.getElementById("authBtn").textContent = "خروج";
       document.getElementById("authModal").classList.remove("open");
       const { data: ordersData } = await sb.from("orders").select("*").order("created_at", { ascending: false });
@@ -2003,6 +2058,7 @@
         if (data) newCat.id = data.id;
       }
       state.categories.push(newCat);
+      saveLocalCache();
       document.getElementById("categoryName").value = "";
       renderCategories();
       renderAdminTables();
@@ -2046,6 +2102,7 @@
         showToast("تم إضافة الصنف");
       }
 
+      saveLocalCache();
       document.getElementById("itemForm").reset();
       document.getElementById("itemId").value = "";
       renderMenu();
@@ -2160,6 +2217,7 @@
     });
 
     (async function init() {
+      loadLocalCache();
       applyThemeAndBanner();
       renderCategories();
       renderMenu();
