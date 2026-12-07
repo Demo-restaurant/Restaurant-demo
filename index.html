@@ -1748,7 +1748,12 @@
           sb.from("menu_items").select("*").order("sort_order", { ascending: true })
         ]);
 
-        if (settingsData) state.settings = { ...state.settings, ...settingsData };
+        if (settingsData) {
+          const cleaned = Object.fromEntries(
+            Object.entries(settingsData).filter(([_, v]) => v !== undefined && v !== null)
+          );
+          state.settings = { ...state.settings, ...cleaned };
+        }
         if (catsData && catsData.length) state.categories = catsData;
         if (itemsData && itemsData.length) state.items = itemsData;
 
@@ -1770,16 +1775,29 @@
     }
 
     async function saveSettingsToDb(payload) {
-      state.settings = { ...state.settings, ...payload };
-      applyThemeAndBanner();
-      renderCart();
+      const nextSettings = { ...state.settings, ...payload };
       if (sb && state.isAdmin) {
-        const { error } = await sb.from("restaurant_settings").update(payload).eq("id", 1);
+        const { data, error } = await sb
+          .from("restaurant_settings")
+          .upsert({ id: 1, ...payload }, { onConflict: "id" })
+          .select()
+          .maybeSingle();
+
         if (error) {
-          showToast("تم التحديث محلياً؛ تأكد من تشغيل كود SQL المحدث في Supabase");
+          showToast("تعذر الحفظ في Supabase: " + error.message);
           return;
         }
+        if (data) {
+          state.settings = { ...state.settings, ...data };
+        } else {
+          state.settings = nextSettings;
+        }
+      } else {
+        state.settings = nextSettings;
       }
+
+      applyThemeAndBanner();
+      renderCart();
       showToast("تم حفظ التعديلات بنجاح");
     }
 
