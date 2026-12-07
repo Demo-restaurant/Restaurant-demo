@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منيو المطعم ولوحة التحكم</title>
+  <title>منيو مشويات الحاتي ولوحة التحكم</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -248,7 +248,7 @@
       position: relative;
       background: linear-gradient(125deg, var(--primary), #1e222b);
       color: #fff;
-      min-height: 190px;
+      min-height: 195px;
       display: none;
       align-items: center;
       box-shadow: var(--shadow);
@@ -264,7 +264,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.36;
+      opacity: 0.38;
       pointer-events: none;
     }
 
@@ -394,7 +394,7 @@
 
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 14px;
     }
 
@@ -419,8 +419,8 @@
     }
 
     .item-thumb {
-      width: 92px;
-      height: 92px;
+      width: 96px;
+      height: 96px;
       border-radius: 12px;
       background: var(--surface-2);
       object-fit: cover;
@@ -430,6 +430,19 @@
       font-size: 0.78rem;
       color: var(--muted);
       overflow: hidden;
+      position: relative;
+    }
+
+    .featured-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
     }
 
     .item-body {
@@ -742,8 +755,8 @@
   <div id="topBanner" class="top-banner active">
     <div class="top-banner-inner">
       <span id="bannerBadge" class="banner-badge">عرض خاص</span>
-      <span id="bannerText">أهلاً بكم! اطلب الآن واستمتع بأشهى الأطباق الطازجة.</span>
-      <a id="bannerLink" href="#menuSection" class="banner-link" style="display:none;">تصفح العروض</a>
+      <span id="bannerText">خصم 15% على صواني المشويات العائلية طوال الأسبوع!</span>
+      <a id="bannerLink" href="#menuSection" class="banner-link">اطلب الآن</a>
     </div>
   </div>
 
@@ -754,10 +767,10 @@
         <div id="brandLogo" class="brand-logo">م</div>
         <div>
           <div class="brand-title">
-            <span id="restaurantName">مطعمنا</span>
+            <span id="restaurantName">مشويات الحاتي</span>
             <span id="openStatusBadge" class="status-pill status-open">مفتوح</span>
           </div>
-          <div id="restaurantTagline" class="brand-sub">أشهى المأكولات والمشروبات</div>
+          <div id="restaurantTagline" class="brand-sub">أصل المشويات على الفحم والتتبيلة الشرقية</div>
         </div>
       </div>
 
@@ -776,18 +789,18 @@
   <main id="storefrontView" class="container">
     <!-- Promotional Visual Hero Banner -->
     <section id="promoHero" class="promo-hero active">
-      <img id="promoHeroImg" class="promo-hero-bg" src="" alt="" style="display:none;" />
+      <img id="promoHeroImg" class="promo-hero-bg" src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=80" alt="مشويات على الفحم" />
       <div class="promo-hero-content">
         <span id="promoHeroBadge" class="promo-tag">عرض اليوم</span>
-        <h1 id="promoHeroTitle" class="promo-hero-title">وجبات طازجة تُحضّر خصيصاً لك</h1>
-        <p id="promoHeroSubtitle" class="promo-hero-sub">اطلب الآن واستمتع بأسرع توصيل وأقوى العروض اليومية من مطبخنا.</p>
-        <a id="promoHeroBtn" href="#menuSection" class="promo-hero-cta">اطلب الآن</a>
+        <h1 id="promoHeroTitle" class="promo-hero-title">مشويات طازجة على الفحم تُحضّر خصيصاً لك</h1>
+        <p id="promoHeroSubtitle" class="promo-hero-sub">كباب ضاني، كفتة حاتي، ريش، وصواني عائلية بأجود اللحوم البلدية وتوصيل ساخن لباب بيتك.</p>
+        <a id="promoHeroBtn" href="#menuSection" class="promo-hero-cta">استكشف المنيو</a>
       </div>
     </section>
 
     <div class="controls-bar">
       <div class="search-row">
-        <input id="searchInput" type="search" class="input search-box" placeholder="ابحث عن صنف أو وجبة..." />
+        <input id="searchInput" type="search" class="input search-box" placeholder="ابحث عن كباب، كفتة، ريش، فراخ مشوية..." />
         <select id="orderTypeSelect" class="select order-type-select">
           <option value="delivery">توصيل للمنزل</option>
           <option value="pickup">استلام من الفرع</option>
@@ -863,7 +876,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label>اسم الصنف</label>
-            <input id="itemName" class="input" required placeholder="مثال: برجر لحم كلاسيك" />
+            <input id="itemName" class="input" required placeholder="مثال: كباب ضاني مشوي" />
           </div>
           <div class="form-group">
             <label>القسم</label>
@@ -896,9 +909,10 @@
           <label><input id="itemAvailable" type="checkbox" checked /> متاح للطلب</label>
           <label><input id="itemFeatured" type="checkbox" /> صنف مميز</label>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="submit" class="btn btn-primary">حفظ الصنف</button>
           <button type="button" id="resetItemFormBtn" class="btn btn-outline">جديد</button>
+          <button type="button" id="seedGrillMenuBtn" class="btn btn-outline">رفع منيو المشويات الكامل إلى Supabase</button>
         </div>
       </form>
 
@@ -924,7 +938,7 @@
       <form id="categoryForm" class="form-grid" style="align-items:end;">
         <div class="form-group">
           <label>اسم القسم</label>
-          <input id="categoryName" class="input" required placeholder="مثال: مشويات، بيتزا، مشروبات" />
+          <input id="categoryName" class="input" required placeholder="مثال: مشويات لحوم، صواني، مقبلات" />
         </div>
         <div class="form-group">
           <label>الترتيب</label>
@@ -953,7 +967,6 @@
     <div id="bannerThemeTab" class="admin-section">
       <h3>التحكم في اللوجو والبانر الإعلاني والألوان</h3>
       <form id="bannerThemeForm">
-        <!-- Logo Controls -->
         <div class="admin-subbox">
           <h4>1. لوجو التطبيق</h4>
           <div class="form-grid">
@@ -972,7 +985,6 @@
           </div>
         </div>
 
-        <!-- Promotional Hero Banner Controls -->
         <div class="admin-subbox">
           <h4>2. البانر الإعلاني الرئيسي (أعلى المنيو)</h4>
           <div class="form-grid">
@@ -987,11 +999,11 @@
           <div class="form-grid">
             <div class="form-group">
               <label>العنوان الرئيسي للبانر الإعلاني</label>
-              <input id="heroTitleInput" class="input" placeholder="وجبات طازجة تُحضّر خصيصاً لك" />
+              <input id="heroTitleInput" class="input" placeholder="مشويات طازجة على الفحم تُحضّر خصيصاً لك" />
             </div>
             <div class="form-group">
               <label>الوصف الفرعي للإعلان</label>
-              <input id="heroSubtitleInput" class="input" placeholder="خصم 20% على جميع المشويات لفترة محدودة" />
+              <input id="heroSubtitleInput" class="input" placeholder="خصم 15% على الصواني العائلية" />
             </div>
           </div>
           <div class="form-grid">
@@ -1007,7 +1019,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label>نص زر الإعلان</label>
-              <input id="heroBtnTextInput" class="input" placeholder="اطلب الآن" />
+              <input id="heroBtnTextInput" class="input" placeholder="استكشف المنيو" />
             </div>
             <div class="form-group">
               <label>رابط زر الإعلان</label>
@@ -1016,7 +1028,6 @@
           </div>
         </div>
 
-        <!-- Top Strip Announcement Controls -->
         <div class="admin-subbox">
           <h4>3. الشريط الإعلاني العلوي (فوق الهيدر)</h4>
           <div class="form-grid">
@@ -1044,7 +1055,6 @@
           </div>
         </div>
 
-        <!-- Theme & Colors Controls -->
         <div class="admin-subbox">
           <h4>4. ألوان وثيمات التطبيق</h4>
           <div class="form-grid">
@@ -1171,40 +1181,242 @@
 
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
+    const DEFAULT_CATEGORIES = [
+      { id: "c1", name: "مشويات لحوم", sort_order: 1 },
+      { id: "c2", name: "فراخ مشوية", sort_order: 2 },
+      { id: "c3", name: "صواني وولائم", sort_order: 3 },
+      { id: "c4", name: "ساندويتشات مشوي", sort_order: 4 },
+      { id: "c5", name: "مقبلات وسلطات", sort_order: 5 },
+      { id: "c6", name: "مشروبات", sort_order: 6 }
+    ];
+
+    const DEFAULT_ITEMS = [
+      {
+        id: "m1",
+        category_id: "c1",
+        name: "كباب ضاني مشوي على الفحم",
+        description: "قطع لحم ضاني بلدي متبلة مشوية على الفحم وتقدم مع أرز بسمتي وسلطة طحينة وخضراء",
+        price: 340,
+        discount_price: 310,
+        image_url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: true
+      },
+      {
+        id: "m2",
+        category_id: "c1",
+        name: "كفتة حاتي بلدي (نصف كيلو)",
+        description: "كفتة لحم بلدي مفرومة طازجة بتتبيلة الحاتي السرية مع بصل وطماطم مشوية وطحينة",
+        price: 250,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: true
+      },
+      {
+        id: "m3",
+        category_id: "c1",
+        name: "ريش ضاني مشوية",
+        description: "ريش ضاني طرية متبلة بالأعشاب والتوابل ومشوية على الفحم مع بطاطس ودجز",
+        price: 390,
+        discount_price: 360,
+        image_url: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: true
+      },
+      {
+        id: "m4",
+        category_id: "c1",
+        name: "طرب ضاني مشوي",
+        description: "كفتة بلدي ملفوفة بمنديل ضاني مشوية على الفحم لمذاق غني ومقرمش",
+        price: 290,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m5",
+        category_id: "c1",
+        name: "ستيك ريب آي مشوي",
+        description: "شريحة لحم ريب آي بقري مشوية على اللهب مع صوص الفلفل الأسود وخضار سوتيه",
+        price: 420,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m6",
+        category_id: "c2",
+        name: "فرخة كاملة مشوية على الفحم",
+        description: "دجاجة كاملة متبلة بالزبادي والبهارات الشرقية مشوية على الفحم مع أرز بسمتي وثومية",
+        price: 320,
+        discount_price: 285,
+        image_url: "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: true
+      },
+      {
+        id: "m7",
+        category_id: "c2",
+        name: "شيش طاووق مشوي",
+        description: "مكعبات صدور وأوراك دجاج متبلة مع فلفل ألوان وبصل مشوي وثومية وخبز لبناني",
+        price: 210,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m8",
+        category_id: "c2",
+        name: "نصف فرخة مسحب على الفحم",
+        description: "نصف دجاجة مخلية من العظم متبلة بالليمون والثوم والزعتر ومشوية على الفحم",
+        price: 185,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m9",
+        category_id: "c3",
+        name: "صينية مشويات مشكلة (كيلو)",
+        description: "تشكيلة فاخرة من الكباب والكفتة والريش والشيش طاووق تكفي 4 أفراد مع أرز وسلطات",
+        price: 680,
+        discount_price: 620,
+        image_url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: true
+      },
+      {
+        id: "m10",
+        category_id: "c3",
+        name: "صينية العائلة الملكية (كيلو ونصف)",
+        description: "كباب، كفتة حاتي، طرب، نصف فرخة مشوية، وريش ضاني مع 4 أرز بسمتي و4 سلطات",
+        price: 950,
+        discount_price: 880,
+        image_url: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: true
+      },
+      {
+        id: "m11",
+        category_id: "c4",
+        name: "ساندويتش كفتة حاتي",
+        description: "أصابع كفتة مشوية في عيش بلدي ساخن مع طحينة وبقدونس وطماطم",
+        price: 75,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m12",
+        category_id: "c4",
+        name: "ساندويتش شيش طاووق",
+        description: "قطع شيش طاووق مشوية مع ثومية ومخلل خيار وبطاطس محمرة في خبز سوري",
+        price: 85,
+        discount_price: 75,
+        image_url: "https://images.unsplash.com/photo-1561651823-34feb02250e4?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m13",
+        category_id: "c4",
+        name: "ساندويتش كباب مشوي",
+        description: "قطع كباب لحم مشوي على الفحم مع صوص الطحينة والبصل المشوي",
+        price: 110,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m14",
+        category_id: "c5",
+        name: "سلطة طحينة بلدي",
+        description: "طحينة سمسم أصلية متبلة بالثوم والليمون والكمون وزيت الزيتون",
+        price: 30,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m15",
+        category_id: "c5",
+        name: "بابا غنوج مشوي",
+        description: "باذنجان مشوي على الفحم مهروس مع الطحينة والثوم والفلفل الرومي",
+        price: 35,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1577805947697-89e18249d767?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m16",
+        category_id: "c5",
+        name: "أرز بسمتي بالمكسرات",
+        description: "أرز بسمتي ذهبي مطهو بالتوابل الشرقية ومزين بالزبيب واللوز المحمص",
+        price: 55,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1516714435131-44d6b64dc6a2?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m17",
+        category_id: "c6",
+        name: "عصير ليمون بالنعناع الطازج",
+        description: "ليمون أخضر طازج مخفوق مع أوراق النعناع المنعشة والثلج",
+        price: 45,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      },
+      {
+        id: "m18",
+        category_id: "c6",
+        name: "تمر هندي وكركديه مثلج",
+        description: "مشروب شرقي مثلج مثالي مع وجبات المشويات الدسمة",
+        price: 35,
+        discount_price: null,
+        image_url: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80",
+        is_available: true,
+        is_featured: false
+      }
+    ];
+
     const state = {
       settings: {
-        restaurant_name: "مطعمنا",
-        tagline: "أشهى المأكولات والمشروبات",
+        restaurant_name: "مشويات الحاتي",
+        tagline: "أصل المشويات على الفحم والتتبيلة الشرقية",
         logo_url: "",
-        cover_url: "",
+        cover_url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=80",
         phone: "",
         address: "",
-        delivery_fee: 0,
+        delivery_fee: 25,
         is_open: true,
         primary_color: "#e86822",
         theme_mode: "light",
         banner_enabled: true,
         banner_badge: "عرض خاص",
-        banner_text: "أهلاً بكم! اطلب الآن واستمتع بأشهى الأطباق الطازجة.",
-        banner_link_text: "",
-        banner_link_url: "",
+        banner_text: "خصم 15% على صواني المشويات العائلية طوال الأسبوع!",
+        banner_link_text: "اطلب الآن",
+        banner_link_url: "#menuSection",
         hero_enabled: true,
         hero_badge: "عرض اليوم",
-        hero_title: "وجبات طازجة تُحضّر خصيصاً لك",
-        hero_subtitle: "اطلب الآن واستمتع بأسرع توصيل وأقوى العروض اليومية من مطبخنا.",
-        hero_btn_text: "اطلب الآن",
+        hero_title: "مشويات طازجة على الفحم تُحضّر خصيصاً لك",
+        hero_subtitle: "كباب ضاني، كفتة حاتي، ريش، وصواني عائلية بأجود اللحوم البلدية وتوصيل ساخن لباب بيتك.",
+        hero_btn_text: "استكشف المنيو",
         hero_btn_url: "#menuSection"
       },
-      categories: [
-        { id: "c1", name: "مشويات", sort_order: 1 },
-        { id: "c2", name: "ساندويتشات", sort_order: 2 },
-        { id: "c3", name: "مشروبات", sort_order: 3 }
-      ],
-      items: [
-        { id: "m1", category_id: "c1", name: "كباب مشوي", description: "لحم بلدي مشوي على الفحم مع أرز وسلطة", price: 240, discount_price: null, image_url: "", is_available: true, is_featured: true },
-        { id: "m2", category_id: "c2", name: "شاورما دجاج", description: "شرائح دجاج متبلة مع ثومية ومخلل", price: 95, discount_price: 80, image_url: "", is_available: true, is_featured: false },
-        { id: "m3", category_id: "c3", name: "ليمون نعناع فرش", description: "عصير ليمون طازج بالنعناع", price: 45, discount_price: null, image_url: "", is_available: true, is_featured: false }
-      ],
+      categories: [...DEFAULT_CATEGORIES],
+      items: [...DEFAULT_ITEMS],
       orders: [],
       cart: [],
       selectedCategory: "all",
@@ -1244,7 +1456,6 @@
       document.documentElement.style.setProperty("--primary", s.primary_color || "#e86822");
       document.body.setAttribute("data-theme", s.theme_mode === "dark" ? "dark" : "light");
 
-      // Top announcement bar
       const banner = document.getElementById("topBanner");
       banner.classList.toggle("active", Boolean(s.banner_enabled));
       document.getElementById("bannerBadge").textContent = s.banner_badge || "عرض خاص";
@@ -1259,7 +1470,6 @@
         link.style.display = "none";
       }
 
-      // Promotional Hero Banner
       const hero = document.getElementById("promoHero");
       hero.classList.toggle("active", Boolean(s.hero_enabled));
       document.getElementById("promoHeroBadge").textContent = s.hero_badge || "عرض اليوم";
@@ -1283,8 +1493,7 @@
         heroBtn.style.display = "none";
       }
 
-      // Brand & Logo
-      document.getElementById("restaurantName").textContent = s.restaurant_name || "مطعمنا";
+      document.getElementById("restaurantName").textContent = s.restaurant_name || "مشويات الحاتي";
       document.getElementById("restaurantTagline").textContent = s.tagline || "";
       updateLogoDisplays(s.logo_url, s.restaurant_name);
 
@@ -1292,7 +1501,6 @@
       badge.textContent = s.is_open ? "مفتوح" : "مغلق";
       badge.className = `status-pill ${s.is_open ? "status-open" : "status-closed"}`;
 
-      // Sync Admin Form Inputs
       document.getElementById("logoUrlInput").value = s.logo_url || "";
       document.getElementById("heroEnabledInput").checked = Boolean(s.hero_enabled);
       document.getElementById("heroBadgeInput").value = s.hero_badge || "";
@@ -1382,7 +1590,8 @@
         return `
           <article class="menu-card ${item.is_available ? "" : "unavailable"}">
             <div class="item-thumb">
-              ${item.image_url ? `<img src="${item.image_url}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;" />` : "بدون صورة"}
+              ${item.is_featured ? `<span class="featured-badge">مميز</span>` : ""}
+              ${item.image_url ? `<img src="${item.image_url}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />` : "بدون صورة"}
             </div>
             <div class="item-body">
               <div>
@@ -1823,6 +2032,39 @@
       document.getElementById("itemId").value = "";
       renderMenu();
       renderAdminTables();
+    });
+
+    document.getElementById("seedGrillMenuBtn").addEventListener("click", async () => {
+      if (!sb || !state.isAdmin) {
+        showToast("يرجى تسجيل الدخول كأدمن أولاً لرفع المنيو إلى Supabase");
+        return;
+      }
+      showToast("جاري رفع الأقسام والأصناف...");
+      const catIdMap = {};
+      for (const c of DEFAULT_CATEGORIES) {
+        const { data, error } = await sb.from("categories").insert({
+          name: c.name,
+          sort_order: c.sort_order
+        }).select().single();
+        if (!error && data) catIdMap[c.id] = data.id;
+      }
+      for (const it of DEFAULT_ITEMS) {
+        await sb.from("menu_items").insert({
+          category_id: catIdMap[it.category_id] || null,
+          name: it.name,
+          description: it.description,
+          price: it.price,
+          discount_price: it.discount_price,
+          image_url: it.image_url,
+          is_available: it.is_available,
+          is_featured: it.is_featured
+        });
+      }
+      await loadFromSupabase();
+      renderCategories();
+      renderMenu();
+      renderAdminTables();
+      showToast("تم رفع منيو المشويات الكامل إلى Supabase بنجاح!");
     });
 
     document.getElementById("resetItemFormBtn").addEventListener("click", () => {
