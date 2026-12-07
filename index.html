@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منيو مشويات الحاتي ولوحة التحكم</title>
+  <title>منيو مشويات الحاتي — اطلب أونلاين</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -776,8 +776,7 @@
 
       <div class="header-actions">
         <button id="themeToggleBtn" class="btn btn-outline btn-sm" title="تبديل الوضع">ليلي / نهاري</button>
-        <button id="viewSwitchBtn" class="btn btn-outline btn-sm">لوحة الأدمن</button>
-        <button id="authBtn" class="btn btn-primary btn-sm">دخول الأدمن</button>
+
       </div>
     </div>
   </header>
@@ -819,305 +818,6 @@
     </div>
   </main>
 
-  <!-- Admin Dashboard View -->
-  <section id="adminPanel" class="container admin-panel">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">إجمالي الطلبات</div>
-        <div id="statOrdersCount" class="stat-value">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">إجمالي المبيعات</div>
-        <div id="statRevenue" class="stat-value">0.00 ج.م</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">أصناف المنيو</div>
-        <div id="statItemsCount" class="stat-value">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">حالة الاتصال</div>
-        <div id="statConnection" class="stat-value" style="font-size:1rem;">Supabase</div>
-      </div>
-    </div>
-
-    <div class="admin-tabs">
-      <button class="btn btn-outline active-tab" data-admin-tab="ordersTab">الطلبات</button>
-      <button class="btn btn-outline" data-admin-tab="itemsTab">الأصناف</button>
-      <button class="btn btn-outline" data-admin-tab="categoriesTab">الأقسام</button>
-      <button class="btn btn-outline" data-admin-tab="bannerThemeTab">البانر واللوجو والألوان</button>
-      <button class="btn btn-outline" data-admin-tab="settingsTab">إعدادات المطعم</button>
-    </div>
-
-    <!-- Orders Tab -->
-    <div id="ordersTab" class="admin-section active">
-      <h3>إدارة الطلبات</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>رقم</th>
-              <th>العميل</th>
-              <th>النوع</th>
-              <th>الإجمالي</th>
-              <th>الحالة</th>
-              <th>تفاصيل</th>
-            </tr>
-          </thead>
-          <tbody id="ordersTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Menu Items Tab -->
-    <div id="itemsTab" class="admin-section">
-      <h3>إضافة / تعديل صنف</h3>
-      <form id="itemForm">
-        <input type="hidden" id="itemId" />
-        <div class="form-grid">
-          <div class="form-group">
-            <label>اسم الصنف</label>
-            <input id="itemName" class="input" required placeholder="مثال: كباب ضاني مشوي" />
-          </div>
-          <div class="form-group">
-            <label>القسم</label>
-            <select id="itemCategory" class="select"></select>
-          </div>
-          <div class="form-group">
-            <label>السعر (ج.م)</label>
-            <input id="itemPrice" type="number" step="0.01" min="0" class="input" required />
-          </div>
-          <div class="form-group">
-            <label>سعر العرض (اختياري)</label>
-            <input id="itemDiscountPrice" type="number" step="0.01" min="0" class="input" />
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>رابط الصورة أو رفع ملف</label>
-            <input id="itemImageUrl" class="input" placeholder="https://..." />
-          </div>
-          <div class="form-group">
-            <label>رفع صورة إلى Supabase Storage</label>
-            <input id="itemImageFile" type="file" accept="image/*" class="input" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label>الوصف</label>
-          <textarea id="itemDesc" rows="2" class="textarea" placeholder="وصف مختصر للصنف..."></textarea>
-        </div>
-        <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
-          <label><input id="itemAvailable" type="checkbox" checked /> متاح للطلب</label>
-          <label><input id="itemFeatured" type="checkbox" /> صنف مميز</label>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="submit" class="btn btn-primary">حفظ الصنف</button>
-          <button type="button" id="resetItemFormBtn" class="btn btn-outline">جديد</button>
-          <button type="button" id="seedGrillMenuBtn" class="btn btn-outline">رفع منيو المشويات الكامل إلى Supabase</button>
-        </div>
-      </form>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>الصنف</th>
-              <th>القسم</th>
-              <th>السعر</th>
-              <th>الحالة</th>
-              <th>تحكم</th>
-            </tr>
-          </thead>
-          <tbody id="adminItemsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Categories Tab -->
-    <div id="categoriesTab" class="admin-section">
-      <h3>إدارة الأقسام</h3>
-      <form id="categoryForm" class="form-grid" style="align-items:end;">
-        <div class="form-group">
-          <label>اسم القسم</label>
-          <input id="categoryName" class="input" required placeholder="مثال: مشويات لحوم، صواني، مقبلات" />
-        </div>
-        <div class="form-group">
-          <label>الترتيب</label>
-          <input id="categoryOrder" type="number" class="input" value="1" />
-        </div>
-        <div class="form-group">
-          <button type="submit" class="btn btn-primary">إضافة قسم</button>
-        </div>
-      </form>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>القسم</th>
-              <th>الترتيب</th>
-              <th>حذف</th>
-            </tr>
-          </thead>
-          <tbody id="adminCategoriesTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Banner, Logo & Theme Tab -->
-    <div id="bannerThemeTab" class="admin-section">
-      <h3>التحكم في اللوجو والبانر الإعلاني والألوان</h3>
-      <form id="bannerThemeForm">
-        <div class="admin-subbox">
-          <h4>1. لوجو التطبيق</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>رابط صورة اللوجو (Logo URL)</label>
-              <input id="logoUrlInput" class="input" placeholder="https://..." />
-            </div>
-            <div class="form-group">
-              <label>أو رفع لوجو من جهازك (Supabase Storage)</label>
-              <input id="logoFileInput" type="file" accept="image/*" class="input" />
-            </div>
-          </div>
-          <div class="preview-row">
-            <div id="logoPreviewBox" class="logo-preview-box">م</div>
-            <button type="button" id="clearLogoBtn" class="btn btn-danger btn-sm">إزالة صورة اللوجو</button>
-          </div>
-        </div>
-
-        <div class="admin-subbox">
-          <h4>2. البانر الإعلاني الرئيسي (أعلى المنيو)</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <label><input id="heroEnabledInput" type="checkbox" checked /> تفعيل البانر الإعلاني الرئيسي</label>
-            </div>
-            <div class="form-group">
-              <label>شارة البانر الإعلاني</label>
-              <input id="heroBadgeInput" class="input" placeholder="عرض اليوم" />
-            </div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>العنوان الرئيسي للبانر الإعلاني</label>
-              <input id="heroTitleInput" class="input" placeholder="مشويات طازجة على الفحم تُحضّر خصيصاً لك" />
-            </div>
-            <div class="form-group">
-              <label>الوصف الفرعي للإعلان</label>
-              <input id="heroSubtitleInput" class="input" placeholder="خصم 15% على الصواني العائلية" />
-            </div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>رابط صورة خلفية البانر الإعلاني</label>
-              <input id="heroImageUrlInput" class="input" placeholder="https://..." />
-            </div>
-            <div class="form-group">
-              <label>أو رفع صورة للبانر الإعلاني</label>
-              <input id="heroImageFileInput" type="file" accept="image/*" class="input" />
-            </div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>نص زر الإعلان</label>
-              <input id="heroBtnTextInput" class="input" placeholder="استكشف المنيو" />
-            </div>
-            <div class="form-group">
-              <label>رابط زر الإعلان</label>
-              <input id="heroBtnUrlInput" class="input" placeholder="#menuSection" />
-            </div>
-          </div>
-        </div>
-
-        <div class="admin-subbox">
-          <h4>3. الشريط الإعلاني العلوي (فوق الهيدر)</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <label><input id="bannerEnabledInput" type="checkbox" checked /> إظهار الشريط العلوي</label>
-            </div>
-            <div class="form-group">
-              <label>شارة الشريط</label>
-              <input id="bannerBadgeInput" class="input" placeholder="عرض خاص" />
-            </div>
-          </div>
-          <div class="form-group">
-            <label>نص الشريط العلوي</label>
-            <input id="bannerTextInput" class="input" placeholder="اكتب رسالة العرض أو التنبيه..." />
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>نص الرابط (اختياري)</label>
-              <input id="bannerLinkTextInput" class="input" placeholder="اطلب الآن" />
-            </div>
-            <div class="form-group">
-              <label>رابط الوجهة (اختياري)</label>
-              <input id="bannerLinkUrlInput" class="input" placeholder="#menuSection" />
-            </div>
-          </div>
-        </div>
-
-        <div class="admin-subbox">
-          <h4>4. ألوان وثيمات التطبيق</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>اللون الأساسي للتطبيق</label>
-              <input id="primaryColorPicker" type="color" class="input" style="height:42px; padding:4px;" value="#e86822" />
-              <div class="color-presets">
-                <button type="button" class="color-swatch selected" data-color="#e86822" style="background:#e86822;"></button>
-                <button type="button" class="color-swatch" data-color="#b91c1c" style="background:#b91c1c;"></button>
-                <button type="button" class="color-swatch" data-color="#15803d" style="background:#15803d;"></button>
-                <button type="button" class="color-swatch" data-color="#1d4ed8" style="background:#1d4ed8;"></button>
-                <button type="button" class="color-swatch" data-color="#7e22ce" style="background:#7e22ce;"></button>
-                <button type="button" class="color-swatch" data-color="#a16207" style="background:#a16207;"></button>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>وضع الثيم الافتراضي</label>
-              <select id="themeModeSelect" class="select">
-                <option value="light">نهاري (فاتح)</option>
-                <option value="dark">ليلي (داكن)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary">حفظ اللوجو والبانر والألوان</button>
-      </form>
-    </div>
-
-    <!-- Settings Tab -->
-    <div id="settingsTab" class="admin-section">
-      <h3>إعدادات المطعم</h3>
-      <form id="settingsForm">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>اسم المطعم</label>
-            <input id="setName" class="input" required />
-          </div>
-          <div class="form-group">
-            <label>وصف مختصر</label>
-            <input id="setTagline" class="input" />
-          </div>
-          <div class="form-group">
-            <label>رقم الهاتف / واتساب</label>
-            <input id="setPhone" class="input" />
-          </div>
-          <div class="form-group">
-            <label>رسوم التوصيل (ج.م)</label>
-            <input id="setDeliveryFee" type="number" step="0.01" min="0" class="input" />
-          </div>
-          <div class="form-group">
-            <label>العنوان</label>
-            <input id="setAddress" class="input" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label><input id="setIsOpen" type="checkbox" checked /> المطعم مفتوح لاستقبال الطلبات</label>
-        </div>
-        <button type="submit" class="btn btn-primary">حفظ إعدادات المطعم</button>
-      </form>
-    </div>
-  </section>
-
   <!-- Floating Cart Bar -->
   <div id="cartBar" class="cart-bar">
     <div>
@@ -1150,27 +850,6 @@
           <input id="custAddress" class="input" placeholder="العنوان بالتفصيل أو رقم الطاولة..." />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">تأكيد وإرسال الطلب</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Auth Modal -->
-  <div id="authModal" class="overlay">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>تسجيل دخول الأدمن</h3>
-        <button class="btn btn-outline btn-sm" data-close="authModal">إغلاق</button>
-      </div>
-      <form id="loginForm">
-        <div class="form-group">
-          <label>البريد الإلكتروني</label>
-          <input id="loginEmail" type="email" class="input" required placeholder="Admin@restaurant.com" />
-        </div>
-        <div class="form-group">
-          <label>كلمة المرور</label>
-          <input id="loginPassword" type="password" class="input" required />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">دخول</button>
       </form>
     </div>
   </div>
@@ -1417,20 +1096,15 @@
       },
       categories: [...DEFAULT_CATEGORIES],
       items: [...DEFAULT_ITEMS],
-      orders: [],
       cart: [],
       selectedCategory: "all",
-      searchQuery: "",
-      user: null,
-      isAdmin: false,
-      activeView: "storefront"
+      searchQuery: ""
     };
 
     const CACHE_KEYS = {
       settings: "restaurant_cache_settings_v1",
       categories: "restaurant_cache_categories_v1",
-      items: "restaurant_cache_items_v1",
-      adminSession: "restaurant_cache_is_admin_v1"
+      items: "restaurant_cache_items_v1"
     };
 
     function saveLocalCache() {
@@ -1438,7 +1112,6 @@
         localStorage.setItem(CACHE_KEYS.settings, JSON.stringify(state.settings));
         localStorage.setItem(CACHE_KEYS.categories, JSON.stringify(state.categories));
         localStorage.setItem(CACHE_KEYS.items, JSON.stringify(state.items));
-        localStorage.setItem(CACHE_KEYS.adminSession, state.isAdmin ? "1" : "0");
       } catch (_) {}
     }
 
@@ -1447,7 +1120,6 @@
         const cachedSettings = JSON.parse(localStorage.getItem(CACHE_KEYS.settings) || "null");
         const cachedCats = JSON.parse(localStorage.getItem(CACHE_KEYS.categories) || "null");
         const cachedItems = JSON.parse(localStorage.getItem(CACHE_KEYS.items) || "null");
-        const cachedAdmin = localStorage.getItem(CACHE_KEYS.adminSession) === "1";
 
         if (cachedSettings && typeof cachedSettings === "object") {
           const cleaned = Object.fromEntries(
@@ -1460,10 +1132,6 @@
         }
         if (Array.isArray(cachedItems) && cachedItems.length) {
           state.items = cachedItems;
-        }
-        if (cachedAdmin) {
-          state.isAdmin = true;
-          document.getElementById("authBtn").textContent = "خروج";
         }
       } catch (_) {}
     }
@@ -1483,13 +1151,11 @@
     function updateLogoDisplays(logoUrl, name) {
       const fallbackLetter = (name || "م").trim().charAt(0) || "م";
       const logoEl = document.getElementById("brandLogo");
-      const previewEl = document.getElementById("logoPreviewBox");
+      if (!logoEl) return;
       if (logoUrl) {
         logoEl.innerHTML = `<img src="${logoUrl}" alt="logo" />`;
-        previewEl.innerHTML = `<img src="${logoUrl}" alt="logo preview" />`;
       } else {
         logoEl.textContent = fallbackLetter;
-        previewEl.textContent = fallbackLetter;
       }
     }
 
@@ -1543,33 +1209,7 @@
       badge.textContent = s.is_open ? "مفتوح" : "مغلق";
       badge.className = `status-pill ${s.is_open ? "status-open" : "status-closed"}`;
 
-      document.getElementById("logoUrlInput").value = s.logo_url || "";
-      document.getElementById("heroEnabledInput").checked = Boolean(s.hero_enabled);
-      document.getElementById("heroBadgeInput").value = s.hero_badge || "";
-      document.getElementById("heroTitleInput").value = s.hero_title || "";
-      document.getElementById("heroSubtitleInput").value = s.hero_subtitle || "";
-      document.getElementById("heroImageUrlInput").value = s.cover_url || "";
-      document.getElementById("heroBtnTextInput").value = s.hero_btn_text || "";
-      document.getElementById("heroBtnUrlInput").value = s.hero_btn_url || "";
 
-      document.getElementById("bannerEnabledInput").checked = Boolean(s.banner_enabled);
-      document.getElementById("bannerBadgeInput").value = s.banner_badge || "";
-      document.getElementById("bannerTextInput").value = s.banner_text || "";
-      document.getElementById("bannerLinkTextInput").value = s.banner_link_text || "";
-      document.getElementById("bannerLinkUrlInput").value = s.banner_link_url || "";
-      document.getElementById("primaryColorPicker").value = s.primary_color || "#e86822";
-      document.getElementById("themeModeSelect").value = s.theme_mode || "light";
-
-      document.querySelectorAll(".color-swatch").forEach((sw) => {
-        sw.classList.toggle("selected", sw.dataset.color.toLowerCase() === (s.primary_color || "").toLowerCase());
-      });
-
-      document.getElementById("setName").value = s.restaurant_name || "";
-      document.getElementById("setTagline").value = s.tagline || "";
-      document.getElementById("setPhone").value = s.phone || "";
-      document.getElementById("setDeliveryFee").value = s.delivery_fee || 0;
-      document.getElementById("setAddress").value = s.address || "";
-      document.getElementById("setIsOpen").checked = Boolean(s.is_open);
     }
 
     async function uploadImageToStorage(file, folder) {
@@ -1774,204 +1414,7 @@
       state.activeView = viewName;
       document.getElementById("storefrontView").style.display = viewName === "storefront" ? "block" : "none";
       document.getElementById("adminPanel").classList.toggle("active", viewName === "admin");
-      document.getElementById("viewSwitchBtn").textContent = viewName === "admin" ? "واجهة المطعم" : "لوحة الأدمن";
-      if (viewName === "admin") renderAdminTables();
-    }
-
-    async function loadFromSupabase() {
-      if (!sb) {
-        document.getElementById("statConnection").textContent = "محلي";
-        saveLocalCache();
-        return;
-      }
-      try {
-        const [{ data: settingsData }, { data: catsData }, { data: itemsData }, { data: { session } }] = await Promise.all([
-          sb.from("restaurant_settings").select("*").eq("id", 1).maybeSingle(),
-          sb.from("categories").select("*").order("sort_order", { ascending: true }),
-          sb.from("menu_items").select("*").order("sort_order", { ascending: true }),
-          sb.auth.getSession()
-        ]);
-
-        if (settingsData) {
-          const cleaned = Object.fromEntries(
-            Object.entries(settingsData).filter(([_, v]) => v !== undefined && v !== null)
-          );
-          state.settings = { ...state.settings, ...cleaned };
-        }
-        if (catsData && catsData.length) state.categories = catsData;
-        if (itemsData && itemsData.length) state.items = itemsData;
-
-        const user = session?.user || null;
-        state.user = user;
-        if (user) {
-          const { data: prof } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
-          state.isAdmin = prof?.role === "admin";
-          document.getElementById("authBtn").textContent = state.isAdmin ? "خروج" : "دخول الأدمن";
-        } else {
-          state.isAdmin = false;
-          document.getElementById("authBtn").textContent = "دخول الأدمن";
-        }
-
-        saveLocalCache();
-
-        if (state.isAdmin) {
-          const { data: ordersData } = await sb.from("orders").select("*").order("created_at", { ascending: false });
-          if (ordersData) state.orders = ordersData;
-        }
-        document.getElementById("statConnection").textContent = "متصل";
-      } catch (_) {
-        document.getElementById("statConnection").textContent = "وضع محلي";
-      }
-    }
-
-    async function saveSettingsToDb(payload) {
-      const nextSettings = { ...state.settings, ...payload };
-      if (sb && state.isAdmin) {
-        let workingPayload = { ...payload };
-        let removedCols = [];
-        let lastError = null;
-        let savedData = null;
-
-        for (let attempt = 0; attempt < 10; attempt++) {
-          const { data, error } = await sb
-            .from("restaurant_settings")
-            .upsert({ id: 1, ...workingPayload }, { onConflict: "id" })
-            .select()
-            .maybeSingle();
-
-          if (!error) {
-            savedData = data;
-            lastError = null;
-            break;
-          }
-
-          lastError = error;
-          const match = error.message && error.message.match(/Could not find the '([^']+)' column/);
-          if (match && match[1] && Object.prototype.hasOwnProperty.call(workingPayload, match[1])) {
-            removedCols.push(match[1]);
-            delete workingPayload[match[1]];
-          } else {
-            break;
-          }
-        }
-
-        if (lastError) {
-          showToast("تعذر الحفظ في Supabase: " + lastError.message);
-          return;
-        }
-
-        state.settings = savedData ? { ...state.settings, ...savedData } : { ...state.settings, ...workingPayload };
-        saveLocalCache();
-        applyThemeAndBanner();
-        renderCart();
-
-        if (removedCols.length) {
-          showToast("تم الحفظ؛ يُرجى تشغيل كود SQL لإضافة الأعمدة الناقصة: " + removedCols.join(", "));
-        } else {
-          showToast("تم حفظ التعديلات بنجاح");
-        }
-        return;
-      }
-
-      state.settings = nextSettings;
-      saveLocalCache();
-      applyThemeAndBanner();
-      renderCart();
-      showToast("تم حفظ التعديلات بنجاح");
-    }
-
-    function editItem(id) {
-      const it = state.items.find((x) => x.id === id);
-      if (!it) return;
-      document.getElementById("itemId").value = it.id;
-      document.getElementById("itemName").value = it.name;
-      document.getElementById("itemCategory").value = it.category_id || "";
-      document.getElementById("itemPrice").value = it.price;
-      document.getElementById("itemDiscountPrice").value = it.discount_price || "";
-      document.getElementById("itemImageUrl").value = it.image_url || "";
-      document.getElementById("itemDesc").value = it.description || "";
-      document.getElementById("itemAvailable").checked = Boolean(it.is_available);
-      document.getElementById("itemFeatured").checked = Boolean(it.is_featured);
-    }
-
-    async function deleteItem(id) {
-      state.items = state.items.filter((x) => x.id !== id);
-      saveLocalCache();
-      renderMenu();
-      renderAdminTables();
-      if (sb && state.isAdmin) await sb.from("menu_items").delete().eq("id", id);
-      showToast("تم حذف الصنف");
-    }
-
-    async function deleteCategory(id) {
-      state.categories = state.categories.filter((x) => x.id !== id);
-      saveLocalCache();
-      if (state.selectedCategory === id) state.selectedCategory = "all";
-      renderCategories();
-      renderMenu();
-      renderAdminTables();
-      if (sb && state.isAdmin) await sb.from("categories").delete().eq("id", id);
-      showToast("تم حذف القسم");
-    }
-
-    async function updateOrderStatus(orderId, status) {
-      const ord = state.orders.find((o) => o.id === orderId);
-      if (ord) ord.status = status;
-      if (sb && state.isAdmin) await sb.from("orders").update({ status }).eq("id", orderId);
-      showToast("تم تحديث حالة الطلب");
-    }
-
-    // Event Listeners
-    document.getElementById("themeToggleBtn").addEventListener("click", () => {
-      state.settings.theme_mode = state.settings.theme_mode === "dark" ? "light" : "dark";
-      applyThemeAndBanner();
-    });
-
-    document.getElementById("viewSwitchBtn").addEventListener("click", () => {
-      setView(state.activeView === "admin" ? "storefront" : "admin");
-    });
-
-    document.getElementById("authBtn").addEventListener("click", async () => {
-      if (state.user && sb) {
-        await sb.auth.signOut();
-        state.user = null;
-        state.isAdmin = false;
-        saveLocalCache();
-        document.getElementById("authBtn").textContent = "دخول الأدمن";
-        setView("storefront");
-        showToast("تم تسجيل الخروج");
-      } else {
-        document.getElementById("authModal").classList.add("open");
-      }
-    });
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!sb) return;
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        showToast("بيانات الدخول غير صحيحة");
-        return;
-      }
-      state.user = data.user;
-      const { data: prof } = await sb.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-      state.isAdmin = prof?.role === "admin";
-      if (!state.isAdmin) {
-        showToast("هذا الحساب ليس لديه صلاحية أدمن");
-        return;
-      }
-      saveLocalCache();
-      document.getElementById("authBtn").textContent = "خروج";
-      document.getElementById("authModal").classList.remove("open");
-      const { data: ordersData } = await sb.from("orders").select("*").order("created_at", { ascending: false });
-      if (ordersData) state.orders = ordersData;
-      setView("admin");
-      showToast("مرحباً بك في لوحة التحكم");
-    });
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
+      document.getElementById("searchInput").addEventListener("input", (e) => {
       state.searchQuery = e.target.value;
       renderMenu();
     });
@@ -1984,195 +1427,6 @@
       state.selectedCategory = btn.dataset.cat;
       renderCategories();
       renderMenu();
-    });
-
-    document.querySelectorAll(".admin-tabs .btn").forEach((tabBtn) => {
-      tabBtn.addEventListener("click", () => {
-        document.querySelectorAll(".admin-tabs .btn").forEach((b) => b.classList.remove("active-tab"));
-        document.querySelectorAll(".admin-section").forEach((s) => s.classList.remove("active"));
-        tabBtn.classList.add("active-tab");
-        document.getElementById(tabBtn.dataset.adminTab).classList.add("active");
-      });
-    });
-
-    document.querySelectorAll(".color-swatch").forEach((sw) => {
-      sw.addEventListener("click", () => {
-        document.getElementById("primaryColorPicker").value = sw.dataset.color;
-        document.querySelectorAll(".color-swatch").forEach((x) => x.classList.remove("selected"));
-        sw.classList.add("selected");
-      });
-    });
-
-    document.getElementById("primaryColorPicker").addEventListener("input", (e) => {
-      document.documentElement.style.setProperty("--primary", e.target.value);
-    });
-
-    document.getElementById("logoUrlInput").addEventListener("input", (e) => {
-      updateLogoDisplays(e.target.value.trim(), state.settings.restaurant_name);
-    });
-
-    document.getElementById("logoFileInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const preview = await fileToDataUrl(file);
-      if (preview) updateLogoDisplays(preview, state.settings.restaurant_name);
-    });
-
-    document.getElementById("clearLogoBtn").addEventListener("click", () => {
-      document.getElementById("logoUrlInput").value = "";
-      document.getElementById("logoFileInput").value = "";
-      updateLogoDisplays("", state.settings.restaurant_name);
-    });
-
-    document.getElementById("bannerThemeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      let logoUrl = document.getElementById("logoUrlInput").value.trim();
-      const logoFile = document.getElementById("logoFileInput").files?.[0];
-      if (logoFile) {
-        const uploadedLogo = await uploadImageToStorage(logoFile, "branding");
-        logoUrl = uploadedLogo || (await fileToDataUrl(logoFile)) || logoUrl;
-      }
-
-      let coverUrl = document.getElementById("heroImageUrlInput").value.trim();
-      const heroFile = document.getElementById("heroImageFileInput").files?.[0];
-      if (heroFile) {
-        const uploadedHero = await uploadImageToStorage(heroFile, "banners");
-        coverUrl = uploadedHero || (await fileToDataUrl(heroFile)) || coverUrl;
-      }
-
-      await saveSettingsToDb({
-        logo_url: logoUrl,
-        cover_url: coverUrl,
-        hero_enabled: document.getElementById("heroEnabledInput").checked,
-        hero_badge: document.getElementById("heroBadgeInput").value.trim(),
-        hero_title: document.getElementById("heroTitleInput").value.trim(),
-        hero_subtitle: document.getElementById("heroSubtitleInput").value.trim(),
-        hero_btn_text: document.getElementById("heroBtnTextInput").value.trim(),
-        hero_btn_url: document.getElementById("heroBtnUrlInput").value.trim(),
-        banner_enabled: document.getElementById("bannerEnabledInput").checked,
-        banner_badge: document.getElementById("bannerBadgeInput").value.trim(),
-        banner_text: document.getElementById("bannerTextInput").value.trim(),
-        banner_link_text: document.getElementById("bannerLinkTextInput").value.trim(),
-        banner_link_url: document.getElementById("bannerLinkUrlInput").value.trim(),
-        primary_color: document.getElementById("primaryColorPicker").value,
-        theme_mode: document.getElementById("themeModeSelect").value
-      });
-
-      document.getElementById("logoFileInput").value = "";
-      document.getElementById("heroImageFileInput").value = "";
-    });
-
-    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await saveSettingsToDb({
-        restaurant_name: document.getElementById("setName").value.trim(),
-        tagline: document.getElementById("setTagline").value.trim(),
-        phone: document.getElementById("setPhone").value.trim(),
-        delivery_fee: Number(document.getElementById("setDeliveryFee").value || 0),
-        address: document.getElementById("setAddress").value.trim(),
-        is_open: document.getElementById("setIsOpen").checked
-      });
-    });
-
-    document.getElementById("categoryForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = document.getElementById("categoryName").value.trim();
-      const sort_order = Number(document.getElementById("categoryOrder").value || 1);
-      if (!name) return;
-
-      const newCat = { id: crypto.randomUUID(), name, sort_order };
-      if (sb && state.isAdmin) {
-        const { data } = await sb.from("categories").insert({ name, sort_order }).select().single();
-        if (data) newCat.id = data.id;
-      }
-      state.categories.push(newCat);
-      saveLocalCache();
-      document.getElementById("categoryName").value = "";
-      renderCategories();
-      renderAdminTables();
-      showToast("تم إضافة القسم");
-    });
-
-    document.getElementById("itemForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const existingId = document.getElementById("itemId").value;
-      let imageUrl = document.getElementById("itemImageUrl").value.trim();
-      const fileInput = document.getElementById("itemImageFile");
-
-      if (fileInput.files && fileInput.files[0]) {
-        const uploaded = await uploadImageToStorage(fileInput.files[0], "items");
-        if (uploaded) imageUrl = uploaded;
-      }
-
-      const discVal = document.getElementById("itemDiscountPrice").value;
-      const payload = {
-        name: document.getElementById("itemName").value.trim(),
-        category_id: document.getElementById("itemCategory").value || null,
-        price: Number(document.getElementById("itemPrice").value || 0),
-        discount_price: discVal ? Number(discVal) : null,
-        image_url: imageUrl,
-        description: document.getElementById("itemDesc").value.trim(),
-        is_available: document.getElementById("itemAvailable").checked,
-        is_featured: document.getElementById("itemFeatured").checked
-      };
-
-      if (existingId) {
-        state.items = state.items.map((x) => (x.id === existingId ? { ...x, ...payload } : x));
-        if (sb && state.isAdmin) await sb.from("menu_items").update(payload).eq("id", existingId);
-        showToast("تم تعديل الصنف");
-      } else {
-        const created = { id: crypto.randomUUID(), ...payload };
-        if (sb && state.isAdmin) {
-          const { data } = await sb.from("menu_items").insert(payload).select().single();
-          if (data) created.id = data.id;
-        }
-        state.items.push(created);
-        showToast("تم إضافة الصنف");
-      }
-
-      saveLocalCache();
-      document.getElementById("itemForm").reset();
-      document.getElementById("itemId").value = "";
-      renderMenu();
-      renderAdminTables();
-    });
-
-    document.getElementById("seedGrillMenuBtn").addEventListener("click", async () => {
-      if (!sb || !state.isAdmin) {
-        showToast("يرجى تسجيل الدخول كأدمن أولاً لرفع المنيو إلى Supabase");
-        return;
-      }
-      showToast("جاري رفع الأقسام والأصناف...");
-      const catIdMap = {};
-      for (const c of DEFAULT_CATEGORIES) {
-        const { data, error } = await sb.from("categories").insert({
-          name: c.name,
-          sort_order: c.sort_order
-        }).select().single();
-        if (!error && data) catIdMap[c.id] = data.id;
-      }
-      for (const it of DEFAULT_ITEMS) {
-        await sb.from("menu_items").insert({
-          category_id: catIdMap[it.category_id] || null,
-          name: it.name,
-          description: it.description,
-          price: it.price,
-          discount_price: it.discount_price,
-          image_url: it.image_url,
-          is_available: it.is_available,
-          is_featured: it.is_featured
-        });
-      }
-      await loadFromSupabase();
-      renderCategories();
-      renderMenu();
-      renderAdminTables();
-      showToast("تم رفع منيو المشويات الكامل إلى Supabase بنجاح!");
-    });
-
-    document.getElementById("resetItemFormBtn").addEventListener("click", () => {
-      document.getElementById("itemForm").reset();
-      document.getElementById("itemId").value = "";
     });
 
     document.getElementById("openCartBtn").addEventListener("click", () => {
@@ -2235,12 +1489,10 @@
         }
       }
 
-      state.orders.unshift(orderRecord);
       state.cart = [];
       renderCart();
       document.getElementById("checkoutForm").reset();
       document.getElementById("cartModal").classList.remove("open");
-      if (state.isAdmin) renderAdminTables();
       showToast("تم إرسال طلبك بنجاح");
     });
 
