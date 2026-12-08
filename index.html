@@ -205,179 +205,128 @@
     .submit-wa-btn:hover { background: #c2410c; }
     .error-msg { color: #dc2626; font-size: 0.84rem; font-weight: 700; margin-top: 6px; display: none; }
   
-    /* === 5 ثيمات بتصاميم وأشكال مختلفة حقيقية === */
+    /* === 10 ثيمات مختلفة بتصاميم وهيئات بصرية متنوعة === */
 
-    /* 1. كلاسيك عصري (افتراضي نظيف ومتوازن) */
-    body[data-theme="classic_bistro"] {
-      --bg: #ffffff;
-      --card: #ffffff;
-      --text: #18181b;
-      --muted: #52525b;
-      --border: #e4e4e7;
-      --radius-card: 18px;
-      --radius-btn: 10px;
-      --radius-pill: 999px;
-      --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-      --card-border-width: 1px;
-      --header-bg: #ffffff;
-      --header-text: #18181b;
-      --hero-bg: linear-gradient(135deg, #27272a, #3f3f46);
-      --hero-text: #ffffff;
+    /* 1. كلاسيك عصري */
+    body[data-theme="theme_01"] {
+      --bg: #ffffff; --card: #ffffff; --text: #18181b; --muted: #52525b; --border: #e4e4e7;
+      --radius-card: 18px; --radius-btn: 10px; --radius-pill: 999px;
+      --card-shadow: 0 2px 10px rgba(0,0,0,0.04); --card-border-width: 1px;
+      --header-bg: #ffffff; --header-text: #18181b;
+      --hero-bg: linear-gradient(135deg, #27272a, #3f3f46); --hero-text: #ffffff;
     }
 
-    /* 2. ملكي شرقي (طابع فاخر، خلفيات دافئة غنية، إطارات مزدوجة ولمسات راقية) */
-    body[data-theme="royal_grill"] {
-      --bg: #faf7f2;
-      --card: #fffdf9;
-      --text: #1c1917;
-      --muted: #57534e;
-      --border: #d6c7b2;
-      --radius-card: 6px;
-      --radius-btn: 6px;
-      --radius-pill: 6px;
-      --card-shadow: 0 10px 26px rgba(28, 25, 23, 0.08);
-      --card-border-width: 2px;
-      --header-bg: #1c1917;
-      --header-text: #faf7f2;
-      --hero-bg: linear-gradient(135deg, #1c1917 0%, #292524 60%, #44403c 100%);
-      --hero-text: #fefce8;
+    /* 2. ملكي شرقي */
+    body[data-theme="theme_02"] {
+      --bg: #faf7f2; --card: #fffdf9; --text: #1c1917; --muted: #57534e; --border: #d6c7b2;
+      --radius-card: 6px; --radius-btn: 6px; --radius-pill: 6px;
+      --card-shadow: 0 10px 26px rgba(28,25,23,0.08); --card-border-width: 2px;
+      --header-bg: #1c1917; --header-text: #faf7f2;
+      --hero-bg: linear-gradient(135deg, #1c1917 0%, #292524 60%, #44403c 100%); --hero-text: #fefce8;
     }
-    body[data-theme="royal_grill"] header .brand-sub { color: #d6d3d1; }
-    body[data-theme="royal_grill"] .card {
-      outline: 3px solid rgba(180, 130, 50, 0.14);
-      outline-offset: -6px;
+    body[data-theme="theme_02"] header .brand-sub { color: #d6d3d1; }
+    body[data-theme="theme_02"] .card { outline: 3px solid rgba(180,130,50,0.16); outline-offset: -6px; }
+
+    /* 3. شعبي حيوي */
+    body[data-theme="theme_03"] {
+      --bg: #fffbeb; --card: #ffffff; --text: #111827; --muted: #374151; --border: #111827;
+      --radius-card: 4px; --radius-btn: 4px; --radius-pill: 4px;
+      --card-shadow: 5px 5px 0px var(--primary); --card-border-width: 2px;
+      --header-bg: #ffffff; --header-text: #111827;
+      --hero-bg: linear-gradient(120deg, var(--primary) 0%, #111827 100%); --hero-text: #ffffff;
     }
-    body[data-theme="royal_grill"] .hero-banner {
-      border: 2px solid color-mix(in srgb, var(--primary) 65%, #eab308);
+    body[data-theme="theme_03"] .btn { box-shadow: 3px 3px 0px #111827; }
+    body[data-theme="theme_03"] .cart-bar { border: 2px solid #111827; box-shadow: 6px 6px 0px #111827; }
+
+    /* 4. هادئ مريح */
+    body[data-theme="theme_04"] {
+      --bg: #f4f7f5; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+      --radius-card: 28px; --radius-btn: 999px; --radius-pill: 999px;
+      --card-shadow: 0 12px 30px rgba(15,23,42,0.05); --card-border-width: 1px;
+      --header-bg: #ffffff; --header-text: #1e293b;
+      --hero-bg: linear-gradient(135deg, #1e293b, #334155); --hero-text: #f8fafc;
+    }
+    body[data-theme="theme_04"] .card { padding: 20px; }
+    body[data-theme="theme_04"] .card-img-wrap { border-radius: 20px; }
+
+    /* 5. عصري شبكي */
+    body[data-theme="theme_05"] {
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #cbd5e1;
+      --radius-card: 12px; --radius-btn: 8px; --radius-pill: 8px;
+      --card-shadow: 0 4px 14px rgba(15,23,42,0.06); --card-border-width: 1px;
+      --header-bg: #0f172a; --header-text: #ffffff;
+      --hero-bg: linear-gradient(135deg, #0f172a 0%, var(--primary) 140%); --hero-text: #ffffff;
+    }
+    body[data-theme="theme_05"] header .brand-sub { color: #cbd5e1; }
+    body[data-theme="theme_05"] .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    body[data-theme="theme_05"] .card-img-wrap { height: 155px; border-radius: 9px; }
+
+    /* 6. مشويات فحم داكنة */
+    body[data-theme="theme_06"] {
+      --bg: #18181b; --card: #27272a; --text: #fafafa; --muted: #a1a1aa; --border: #3f3f46;
+      --radius-card: 16px; --radius-btn: 10px; --radius-pill: 999px;
+      --card-shadow: 0 10px 24px rgba(0,0,0,0.35); --card-border-width: 1px;
+      --header-bg: #09090b; --header-text: #fafafa;
+      --hero-bg: linear-gradient(135deg, #09090b, #27272a); --hero-text: #ffffff;
+    }
+    body[data-theme="theme_06"] header .brand-sub { color: #a1a1aa; }
+    body[data-theme="theme_06"] .search-input { background: #27272a; color: #fafafa; }
+    body[data-theme="theme_06"] .cat-btn { background: #27272a; color: #fafafa; }
+    body[data-theme="theme_06"] .cat-btn.active { background: var(--primary); color: #fff; }
+
+    /* 7. متوسطي مشرق */
+    body[data-theme="theme_07"] {
+      --bg: #f0f9ff; --card: #ffffff; --text: #0c4a6e; --muted: #0369a1; --border: #bae6fd;
+      --radius-card: 22px; --radius-btn: 12px; --radius-pill: 999px;
+      --card-shadow: 0 8px 22px rgba(3,105,161,0.08); --card-border-width: 1px;
+      --header-bg: #ffffff; --header-text: #0c4a6e;
+      --hero-bg: linear-gradient(135deg, #0369a1, #0c4a6e); --hero-text: #ffffff;
     }
 
-    /* 3. شعبي حيوي (حواف حادة وظلال بارزة وطاقة عالية) */
-    body[data-theme="street_bazaar"] {
-      --bg: #fffbeb;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #374151;
-      --border: #111827;
-      --radius-card: 4px;
-      --radius-btn: 4px;
-      --radius-pill: 4px;
-      --card-shadow: 5px 5px 0px var(--primary);
-      --card-border-width: 2px;
-      --header-bg: #ffffff;
-      --header-text: #111827;
-      --hero-bg: linear-gradient(120deg, var(--primary) 0%, #111827 100%);
-      --hero-text: #ffffff;
-    }
-    body[data-theme="street_bazaar"] .btn {
-      box-shadow: 3px 3px 0px #111827;
-    }
-    body[data-theme="street_bazaar"] .cart-bar {
-      border: 2px solid #111827;
-      box-shadow: 6px 6px 0px #111827;
+    /* 8. بسطات عصرية مائلة */
+    body[data-theme="theme_08"] {
+      --bg: #fdf2f8; --card: #ffffff; --text: #1f2937; --muted: #4b5563; --border: #fbcfe8;
+      --radius-card: 20px 6px 20px 6px; --radius-btn: 12px 4px 12px 4px; --radius-pill: 14px 4px 14px 4px;
+      --card-shadow: 0 8px 20px rgba(219,39,119,0.08); --card-border-width: 1.5px;
+      --header-bg: #ffffff; --header-text: #1f2937;
+      --hero-bg: linear-gradient(135deg, #1f2937, #831843); --hero-text: #ffffff;
     }
 
-    /* 4. هادئ مريح (زوايا دائرية واسعة جداً، ألوان ناعمة، بطاقات مريحة للعين) */
-    body[data-theme="cozy_lounge"] {
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius-card: 28px;
-      --radius-btn: 999px;
-      --radius-pill: 999px;
-      --card-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
-      --card-border-width: 1px;
-      --header-bg: rgba(255, 255, 255, 0.92);
-      --header-text: #1e293b;
-      --hero-bg: linear-gradient(135deg, #1e293b, #334155);
-      --hero-text: #f8fafc;
+    /* 9. أرستقراطي زمرّدي */
+    body[data-theme="theme_09"] {
+      --bg: #ecfdf5; --card: #ffffff; --text: #064e3b; --muted: #047857; --border: #a7f3d0;
+      --radius-card: 14px; --radius-btn: 10px; --radius-pill: 10px;
+      --card-shadow: 0 6px 18px rgba(6,78,59,0.08); --card-border-width: 1.5px;
+      --header-bg: #064e3b; --header-text: #ecfdf5;
+      --hero-bg: linear-gradient(135deg, #064e3b, #047857); --hero-text: #ffffff;
     }
-    body[data-theme="cozy_lounge"] .card {
-      padding: 20px;
-    }
-    body[data-theme="cozy_lounge"] .card-img-wrap {
-      border-radius: 20px;
+    body[data-theme="theme_09"] header .brand-sub { color: #a7f3d0; }
+
+    /* 10. مينيمال نظيف */
+    body[data-theme="theme_10"] {
+      --bg: #fafafa; --card: #ffffff; --text: #171717; --muted: #525252; --border: #d4d4d4;
+      --radius-card: 8px; --radius-btn: 6px; --radius-pill: 0px;
+      --card-shadow: none; --card-border-width: 1px;
+      --header-bg: #ffffff; --header-text: #171717;
+      --hero-bg: #171717; --hero-text: #ffffff;
     }
 
-    /* 5. عصري شبكي (تصميم شبكي عصري ببطاقات مدمجة وتنسيق حاد أنيق) */
-    body[data-theme="modern_grid"] {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --radius-card: 12px;
-      --radius-btn: 8px;
-      --radius-pill: 8px;
-      --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-      --card-border-width: 1px;
-      --header-bg: #0f172a;
-      --header-text: #ffffff;
-      --hero-bg: linear-gradient(135deg, #0f172a 0%, var(--primary) 140%);
-      --hero-text: #ffffff;
-    }
-    body[data-theme="modern_grid"] header .brand-sub { color: #cbd5e1; }
-    body[data-theme="modern_grid"] .grid {
-      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-      gap: 14px;
-    }
-    body[data-theme="modern_grid"] .card-img-wrap {
-      height: 155px;
-      border-radius: 9px;
-    }
-
-    /* تطبيق متغيرات الثيم على العناصر */
-    header {
-      background: var(--header-bg);
-      color: var(--header-text);
-    }
-    .hero-banner {
-      background: var(--hero-bg);
-      color: var(--hero-text);
-      border-radius: var(--radius-card);
-    }
-    .cat-btn {
-      border-radius: var(--radius-pill);
-    }
-    .cat-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .price {
-      color: var(--primary);
-    }
-    .btn {
-      background: var(--primary);
-      border-radius: var(--radius-btn);
-      transition: filter 0.15s ease;
-    }
-    .btn:hover {
-      filter: brightness(0.9);
-    }
-    .cart-bar {
-      background: var(--primary);
-      border-radius: var(--radius-card);
-    }
-    .cart-bar .btn {
-      border-radius: var(--radius-btn);
-    }
-    .card {
-      border-width: var(--card-border-width);
-      border-radius: var(--radius-card);
-      box-shadow: var(--card-shadow);
-    }
-    .card-img-wrap {
-      border-radius: calc(var(--radius-card) - 4px);
-    }
-    .submit-wa-btn {
-      border-radius: var(--radius-btn);
-    }
+    header { background: var(--header-bg); color: var(--header-text); }
+    .hero-banner { background: var(--hero-bg); color: var(--hero-text); border-radius: var(--radius-card); }
+    .cat-btn { border-radius: var(--radius-pill); }
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .price { color: var(--primary); }
+    .btn { background: var(--primary); border-radius: var(--radius-btn); transition: filter 0.15s ease; }
+    .btn:hover { filter: brightness(0.9); }
+    .cart-bar { background: var(--primary); border-radius: var(--radius-card); }
+    .cart-bar .btn { border-radius: var(--radius-btn); }
+    .card { border-width: var(--card-border-width); border-radius: var(--radius-card); box-shadow: var(--card-shadow); }
+    .card-img-wrap { border-radius: calc(var(--radius-card) - 4px); }
+    .submit-wa-btn { border-radius: var(--radius-btn); background: var(--accent, var(--primary)); }
 
   </style>
 </head>
-<body data-theme="classic_bistro">
+<body data-theme="theme_01">
   <div id="topTicker" class="top-ticker"></div>
 
   <header>
@@ -486,7 +435,6 @@
     </div>
   </div>
 
-  
   <script>
     const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
@@ -537,41 +485,16 @@
 
 
     const THEME_PRESETS = {
-      classic_bistro: {
-        label: "كلاسيك عصري",
-        desc: "تصميم متوازن ببطاقات واضحة وزوايا ناعمة مناسب لمعظم المطاعم.",
-        primary: "#18181b",
-        accent: "#ea580c",
-        bg: "#ffffff"
-      },
-      royal_grill: {
-        label: "ملكي شرقي",
-        desc: "طابع شرقي فاخر بهيدر داكن وإطارات مزدوجة ودفء بصري للمشويات والأطباق الشرقية.",
-        primary: "#92400e",
-        accent: "#d97706",
-        bg: "#faf7f2"
-      },
-      street_bazaar: {
-        label: "شعبي حيوي",
-        desc: "تصميم جريء بظلال حادة وحدود بارزة يلفت الانتباه للعروض والطلبات السريعة.",
-        primary: "#dc2626",
-        accent: "#ea580c",
-        bg: "#fffbeb"
-      },
-      cozy_lounge: {
-        label: "هادئ مريح",
-        desc: "انحناءات واسعة ومساحات مريحة للعين تمنح تجربة تصفح هادئة وأنيقة.",
-        primary: "#0f766e",
-        accent: "#0d9488",
-        bg: "#f4f7f5"
-      },
-      modern_grid: {
-        label: "عصري شبكي",
-        desc: "شبكة أصناف مدمجة وسريعة التصفح مع هيدر داكن حديث لعرض عدد أكبر من الأصناف.",
-        primary: "#2563eb",
-        accent: "#ea580c",
-        bg: "#f1f5f9"
-      }
+      theme_01: { label: "1. كلاسيك عصري", primary: "#18181b", accent: "#ea580c", bg: "#ffffff" },
+      theme_02: { label: "2. ملكي شرقي", primary: "#92400e", accent: "#d97706", bg: "#faf7f2" },
+      theme_03: { label: "3. شعبي حيوي", primary: "#dc2626", accent: "#ea580c", bg: "#fffbeb" },
+      theme_04: { label: "4. هادئ مريح", primary: "#0f766e", accent: "#0d9488", bg: "#f4f7f5" },
+      theme_05: { label: "5. عصري شبكي", primary: "#2563eb", accent: "#ea580c", bg: "#f1f5f9" },
+      theme_06: { label: "6. مشويات فحم داكنة", primary: "#f97316", accent: "#ea580c", bg: "#18181b" },
+      theme_07: { label: "7. متوسطي مشرق", primary: "#0284c7", accent: "#0369a1", bg: "#f0f9ff" },
+      theme_08: { label: "8. بسطات عصرية مائلة", primary: "#db2777", accent: "#be185d", bg: "#fdf2f8" },
+      theme_09: { label: "9. أرستقراطي زمرّدي", primary: "#059669", accent: "#047857", bg: "#ecfdf5" },
+      theme_10: { label: "10. مينيمال نظيف", primary: "#171717", accent: "#ea580c", bg: "#fafafa" }
     };
 
     const THEME_STORAGE_KEY = "mashawi_themes_config_v1";
@@ -580,15 +503,7 @@
       try {
         const raw = localStorage.getItem(THEME_STORAGE_KEY);
         return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function saveLocalThemesConfig(cfg) {
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(cfg));
-      } catch (e) {}
+      } catch (e) { return null; }
     }
 
     function buildDefaultThemeColorsMap() {
@@ -603,7 +518,13 @@
       return map;
     }
 
-
+    function normalizeHexColor(val) {
+      if (!val) return "";
+      let c = String(val).trim();
+      if (!c) return "";
+      if (/^[0-9a-fA-F]{3,8}$/.test(c)) c = "#" + c;
+      return c;
+    }
 
     function parseThemeColorsFromSettings(s) {
       const base = buildDefaultThemeColorsMap();
@@ -628,8 +549,8 @@
     }
 
     function resolveActiveThemeKey(s) {
-      const raw = String(s?.active_theme || s?.theme_name || s?.theme || loadLocalThemesConfig()?.active_theme || "classic_bistro").trim();
-      return THEME_PRESETS[raw] ? raw : "classic_bistro";
+      const raw = String(s?.active_theme || s?.theme_name || s?.theme || loadLocalThemesConfig()?.active_theme || "theme_01").trim();
+      return THEME_PRESETS[raw] ? raw : "theme_01";
     }
 
     const localCfg = loadLocalThemesConfig();
@@ -642,7 +563,7 @@
         address: "",
         delivery_fee: 35,
         is_open: true,
-        active_theme: localCfg?.active_theme || "classic_bistro",
+        active_theme: localCfg?.active_theme || "theme_01",
         theme_colors: localCfg?.theme_colors || buildDefaultThemeColorsMap(),
         primary_color: "#18181b",
         accent_color: "#ea580c",
@@ -661,7 +582,13 @@
       cart: []
     };
 
-
+    function normalizeHexColor(val) {
+      if (!val) return "";
+      let c = String(val).trim();
+      if (!c) return "";
+      if (/^[0-9a-fA-F]{3,8}$/.test(c)) c = "#" + c;
+      return c;
+    }
 
     function applyThemeAndSettings(s) {
       if (!s) return;
@@ -681,17 +608,10 @@
         currentThemeColors.bg || s.bg_color || s.background_color || ""
       );
 
-      if (normalizedPrimary) {
-        document.documentElement.style.setProperty("--primary", normalizedPrimary);
-      }
-      if (normalizedAccent) {
-        document.documentElement.style.setProperty("--accent", normalizedAccent);
-      } else if (normalizedPrimary) {
-        document.documentElement.style.setProperty("--accent", normalizedPrimary);
-      }
-      if (normalizedBg) {
-        document.documentElement.style.setProperty("--bg", normalizedBg);
-      }
+      if (normalizedPrimary) document.documentElement.style.setProperty("--primary", normalizedPrimary);
+      if (normalizedAccent) document.documentElement.style.setProperty("--accent", normalizedAccent);
+      else if (normalizedPrimary) document.documentElement.style.setProperty("--accent", normalizedPrimary);
+      if (normalizedBg) document.documentElement.style.setProperty("--bg", normalizedBg);
       document.title = (s.restaurant_name || "منيو المطعم") + " — منيو المطعم";
       document.getElementById("restaurantName").textContent = s.restaurant_name || "مشاوي";
       document.getElementById("restaurantTagline").textContent = s.tagline || "";
@@ -986,8 +906,7 @@
 
         state.items = [...mappedDbItems, ...extraDefaultItems];
 
-    
-    applyThemeAndSettings(state.settings);
+        applyThemeAndSettings(state.settings);
         renderCategories();
         renderItems();
         renderCart();
@@ -1002,6 +921,30 @@
     window.addEventListener("focus", () => {
       syncFromSupabase();
     });
+
+
+    // تطبيق فوري لأي تعديل في الثيمات والألوان أو الإعدادات والأصناف
+    window.addEventListener("storage", (e) => {
+      if (e.key === THEME_STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          state.settings.active_theme = parsed.active_theme || state.settings.active_theme;
+          state.settings.theme_colors = parsed.theme_colors || state.settings.theme_colors;
+          applyThemeAndSettings(state.settings);
+        } catch (err) {}
+      }
+    });
+
+    if (supabaseClient && typeof supabaseClient.channel === "function") {
+      try {
+        supabaseClient
+          .channel("restaurant-live-sync")
+          .on("postgres_changes", { event: "*", schema: "public", table: "restaurant_settings" }, () => syncFromSupabase())
+          .on("postgres_changes", { event: "*", schema: "public", table: "categories" }, () => syncFromSupabase())
+          .on("postgres_changes", { event: "*", schema: "public", table: "menu_items" }, () => syncFromSupabase())
+          .subscribe();
+      } catch (err) {}
+    }
 
     applyThemeAndSettings(state.settings);
     renderCategories();
