@@ -8,7 +8,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body { background: #f5f5f4; color: #1c1917; padding: 20px; }
-    .wrap { max-width: 960px; margin: 0 auto; }
+    .wrap { max-width: 980px; margin: 0 auto; }
     .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
     h1 { font-size: 1.4rem; margin-bottom: 4px; }
     .muted { color: #57534e; font-size: 0.9rem; }
@@ -16,7 +16,14 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
     label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
     input, textarea, select {
-      width: 100%; padding: 10px 12px; border: 1px solid #d6d3d1; border-radius: 10px; font-size: 0.95rem;
+      width: 100%; padding: 10px 12px; border: 1px solid #d6d3d1; border-radius: 10px; font-size: 0.95rem; background: #fff;
+    }
+    input[type="file"] { padding: 8px; background: #fafaf9; }
+    .preview-box {
+      margin-top: 8px; display: flex; align-items: center; gap: 10px; min-height: 54px; flex-wrap: wrap;
+    }
+    .preview-box img {
+      width: 72px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid #e7e5e4; display: none;
     }
     .btn {
       background: #ea580c; color: #fff; border: none; border-radius: 10px;
@@ -25,6 +32,7 @@
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn.secondary { background: #44403c; }
     .btn.danger { background: #b91c1c; }
+    .btn.small { padding: 6px 12px; font-size: 0.85rem; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid #d6d3d1; background: #fff; cursor: pointer; font-weight: 700; }
     .tab-btn.active { background: #1c1917; color: #fff; border-color: #1c1917; }
@@ -32,7 +40,10 @@
     .msg.ok { display: block; background: #dcfce7; color: #166534; }
     .msg.err { display: block; background: #fee2e2; color: #991b1b; }
     table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.92rem; }
-    th, td { border-bottom: 1px solid #e7e5e4; padding: 10px 8px; text-align: right; }
+    th, td { border-bottom: 1px solid #e7e5e4; padding: 10px 8px; text-align: right; vertical-align: middle; }
+    .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-off { background: #fee2e2; color: #991b1b; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -40,7 +51,7 @@
     <div class="card row">
       <div>
         <h1>لوحة التحكم الخلفية (Admin Backend)</h1>
-        <p class="muted">إدارة بيانات المطعم والأقسام والأصناف في Supabase</p>
+        <p class="muted">إدارة المطعم والأقسام والأصناف ورفع الصور مباشرة إلى Supabase Storage</p>
       </div>
       <button id="logoutBtn" class="btn secondary" style="display:none;">تسجيل الخروج</button>
     </div>
@@ -104,10 +115,22 @@
             <input id="heroSubtitleInput" type="text" />
           </div>
           <div>
-            <label>رابط اللوجو (URL)</label>
-            <input id="logoUrlInput" type="url" />
+            <label>رفع لوجو المطعم</label>
+            <input id="logoFileInput" type="file" accept="image/*" />
+            <div class="preview-box">
+              <img id="logoPreviewImg" alt="معاينة اللوجو" />
+              <span class="muted" id="logoStatusText">لم يتم اختيار ملف جديد</span>
+            </div>
           </div>
           <div>
+            <label>رفع صورة البانر</label>
+            <input id="bannerFileInput" type="file" accept="image/*" />
+            <div class="preview-box">
+              <img id="bannerPreviewImg" alt="معاينة البانر" />
+              <span class="muted" id="bannerStatusText">لم يتم اختيار ملف جديد</span>
+            </div>
+          </div>
+          <div style="grid-column: 1 / -1;">
             <label>نص البانر العلوي</label>
             <input id="bannerTextInput" type="text" />
           </div>
@@ -161,8 +184,12 @@
             <select id="itemCategorySelect"></select>
           </div>
           <div>
-            <label>رابط صورة الصنف (URL)</label>
-            <input id="itemImageInput" type="url" />
+            <label>رفع صورة الصنف</label>
+            <input id="itemFileInput" type="file" accept="image/*" />
+            <div class="preview-box">
+              <img id="itemPreviewImg" alt="معاينة الصنف" />
+              <span class="muted" id="itemStatusText">اختياري</span>
+            </div>
           </div>
           <div style="grid-column: 1 / -1;">
             <label>الوصف</label>
@@ -175,7 +202,7 @@
         <div id="itemsMsg" class="msg"></div>
         <table>
           <thead>
-            <tr><th>الصنف</th><th>السعر</th><th>القسم</th><th>إجراء</th></tr>
+            <tr><th>الصورة</th><th>الصنف</th><th>السعر</th><th>القسم</th><th>الحالة</th><th>إجراء</th></tr>
           </thead>
           <tbody id="itemsTableBody"></tbody>
         </table>
@@ -186,8 +213,12 @@
   <script>
     const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
+    const STORAGE_BUCKET = "restaurant-images";
 
     let categoriesCache = [];
+    let itemsCache = [];
+    let currentLogoUrl = "";
+    let currentBannerUrl = "";
 
     function showMessage(elId, text, isOk = true) {
       const el = document.getElementById(elId);
@@ -195,19 +226,76 @@
       el.className = "msg " + (isOk ? "ok" : "err");
     }
 
+    function resolveImageUrl(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (!str) return "";
+      if (str.startsWith("http://") || str.startsWith("https://") || str.startsWith("data:")) {
+        return str;
+      }
+      let cleanPath = str.replace(/^\/+/, "");
+      if (cleanPath.startsWith(STORAGE_BUCKET + "/")) {
+        cleanPath = cleanPath.slice(STORAGE_BUCKET.length + 1);
+      }
+      return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${cleanPath}`;
+    }
+
+    function setPreview(imgId, statusId, src, labelText) {
+      const img = document.getElementById(imgId);
+      const txt = document.getElementById(statusId);
+      const resolved = resolveImageUrl(src);
+      if (resolved) {
+        img.src = resolved;
+        img.style.display = "block";
+      } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
+      }
+      if (txt && labelText) txt.textContent = labelText;
+    }
+
     function getClient() {
       if (!window.supabase) {
         showMessage("loginMsg", "تعذر تحميل مكتبة Supabase. تحقق من الاتصال بالإنترنت.", false);
-        return null;
-      }
-      if (!SUPABASE_URL.startsWith("https://") || !SUPABASE_ANON_KEY) {
-        showMessage("loginMsg", "بيانات اتصال Supabase غير مكتملة.", false);
         return null;
       }
       return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
     const supabaseClient = getClient();
+
+    async function uploadImageToStorage(file, folder) {
+      const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+      const fileName = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(fileName, file, { cacheControl: "3600", upsert: false });
+
+      if (upErr) {
+        throw new Error("فشل رفع الصورة إلى Storage (" + STORAGE_BUCKET + "): " + upErr.message);
+      }
+
+      const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(fileName);
+      return data.publicUrl;
+    }
+
+    document.getElementById("logoFileInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      setPreview("logoPreviewImg", "logoStatusText", URL.createObjectURL(f), `جاهز للرفع: ${f.name}`);
+    });
+
+    document.getElementById("bannerFileInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      setPreview("bannerPreviewImg", "bannerStatusText", URL.createObjectURL(f), `جاهز للرفع: ${f.name}`);
+    });
+
+    document.getElementById("itemFileInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      setPreview("itemPreviewImg", "itemStatusText", URL.createObjectURL(f), `جاهز للرفع: ${f.name}`);
+    });
 
     async function verifyAdminAndLoad() {
       if (!supabaseClient) return;
@@ -269,36 +357,74 @@
       document.getElementById("primaryColorInput").value = data.primary_color || "#ea580c";
       document.getElementById("heroTitleInput").value = data.hero_title || "";
       document.getElementById("heroSubtitleInput").value = data.hero_subtitle || "";
-      document.getElementById("logoUrlInput").value = data.logo_url || "";
       document.getElementById("bannerTextInput").value = data.banner_text || "";
       document.getElementById("isOpenInput").checked = data.is_open !== false;
       document.getElementById("bannerEnabledInput").checked = Boolean(data.banner_enabled);
+
+      currentLogoUrl = data.logo_url || "";
+      currentBannerUrl = data.banner_url || "";
+      setPreview("logoPreviewImg", "logoStatusText", currentLogoUrl, currentLogoUrl ? "لوجو محفوظ حالياً" : "لا يوجد لوجو مرفوع");
+      setPreview("bannerPreviewImg", "bannerStatusText", currentBannerUrl, currentBannerUrl ? "بانر محفوظ حالياً" : "لا يوجد بانر مرفوع");
     }
 
     document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
       if (!supabaseClient) return;
-      const payload = {
-        id: 1,
-        restaurant_name: document.getElementById("restaurantNameInput").value.trim(),
-        tagline: document.getElementById("taglineInput").value.trim(),
-        phone: document.getElementById("phoneInput").value.trim(),
-        delivery_fee: Number(document.getElementById("deliveryFeeInput").value || 0),
-        address: document.getElementById("addressInput").value.trim(),
-        primary_color: document.getElementById("primaryColorInput").value,
-        hero_title: document.getElementById("heroTitleInput").value.trim(),
-        hero_subtitle: document.getElementById("heroSubtitleInput").value.trim(),
-        logo_url: document.getElementById("logoUrlInput").value.trim(),
-        banner_text: document.getElementById("bannerTextInput").value.trim(),
-        is_open: document.getElementById("isOpenInput").checked,
-        banner_enabled: document.getElementById("bannerEnabledInput").checked
-      };
+      const btn = document.getElementById("saveSettingsBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الرفع والحفظ...";
 
-      const { error } = await supabaseClient
-        .from("restaurant_settings")
-        .upsert(payload, { onConflict: "id" });
+      try {
+        const logoFile = document.getElementById("logoFileInput").files?.[0];
+        const bannerFile = document.getElementById("bannerFileInput").files?.[0];
 
-      if (error) showMessage("settingsMsg", "خطأ أثناء الحفظ: " + error.message, false);
-      else showMessage("settingsMsg", "تم حفظ إعدادات المطعم بنجاح.", true);
+        let finalLogo = currentLogoUrl;
+        let finalBanner = currentBannerUrl;
+
+        if (logoFile) {
+          finalLogo = await uploadImageToStorage(logoFile, "branding");
+          currentLogoUrl = finalLogo;
+        }
+        if (bannerFile) {
+          finalBanner = await uploadImageToStorage(bannerFile, "banners");
+          currentBannerUrl = finalBanner;
+        }
+
+        const payload = {
+          id: 1,
+          restaurant_name: document.getElementById("restaurantNameInput").value.trim(),
+          tagline: document.getElementById("taglineInput").value.trim(),
+          phone: document.getElementById("phoneInput").value.trim(),
+          delivery_fee: Number(document.getElementById("deliveryFeeInput").value || 0),
+          address: document.getElementById("addressInput").value.trim(),
+          primary_color: document.getElementById("primaryColorInput").value,
+          hero_title: document.getElementById("heroTitleInput").value.trim(),
+          hero_subtitle: document.getElementById("heroSubtitleInput").value.trim(),
+          logo_url: finalLogo,
+          banner_url: finalBanner,
+          banner_text: document.getElementById("bannerTextInput").value.trim(),
+          is_open: document.getElementById("isOpenInput").checked,
+          banner_enabled: document.getElementById("bannerEnabledInput").checked
+        };
+
+        const { error } = await supabaseClient
+          .from("restaurant_settings")
+          .upsert(payload, { onConflict: "id" });
+
+        if (error) {
+          showMessage("settingsMsg", "خطأ أثناء الحفظ: " + error.message, false);
+        } else {
+          document.getElementById("logoFileInput").value = "";
+          document.getElementById("bannerFileInput").value = "";
+          setPreview("logoPreviewImg", "logoStatusText", finalLogo, "تم حفظ اللوجو بنجاح");
+          setPreview("bannerPreviewImg", "bannerStatusText", finalBanner, "تم حفظ البانر بنجاح");
+          showMessage("settingsMsg", "تم رفع الصور وحفظ إعدادات المطعم بنجاح.", true);
+        }
+      } catch (err) {
+        showMessage("settingsMsg", err.message || "فشل حفظ الإعدادات.", false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ إعدادات المطعم";
+      }
     });
 
     async function loadCategories() {
@@ -311,7 +437,7 @@
         <tr>
           <td>${c.id}</td>
           <td>${c.name}</td>
-          <td><button class="btn danger" onclick="deleteCategory('${c.id}')">حذف</button></td>
+          <td><button class="btn danger small" onclick="deleteCategory('${c.id}')">حذف</button></td>
         </tr>
       `).join("");
 
@@ -343,40 +469,80 @@
 
     async function loadItems() {
       const { data } = await supabaseClient.from("menu_items").select("*").order("id", { ascending: true });
-      const list = data || [];
+      itemsCache = data || [];
       const tbody = document.getElementById("itemsTableBody");
       const catMap = Object.fromEntries(categoriesCache.map(c => [String(c.id), c.name]));
 
-      tbody.innerHTML = list.map(item => `
-        <tr>
-          <td>${item.name}</td>
-          <td>${Number(item.price || 0)} ج.م</td>
-          <td>${catMap[String(item.category_id)] || "-"}</td>
-          <td><button class="btn danger" onclick="deleteItem('${item.id}')">حذف</button></td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = itemsCache.map(item => {
+        const imgUrl = resolveImageUrl(item.image_url);
+        const avail = item.is_available !== false;
+        return `
+          <tr>
+            <td>${imgUrl ? `<img class="thumb" src="${imgUrl}" alt="${item.name}" />` : "-"}</td>
+            <td>${item.name}</td>
+            <td>${Number(item.price || 0)} ج.م</td>
+            <td>${catMap[String(item.category_id)] || "-"}</td>
+            <td>
+              <button class="btn small ${avail ? "secondary" : ""}" onclick="toggleItemAvailability('${item.id}', ${!avail})">
+                ${avail ? "متاح" : "غير متاح"}
+              </button>
+            </td>
+            <td><button class="btn danger small" onclick="deleteItem('${item.id}')">حذف</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function toggleItemAvailability(id, nextAvail) {
+      const { error } = await supabaseClient
+        .from("menu_items")
+        .update({ is_available: nextAvail })
+        .eq("id", id);
+      if (error) showMessage("itemsMsg", error.message, false);
+      else {
+        showMessage("itemsMsg", "تم تحديث حالة الصنف.", true);
+        await loadItems();
+      }
     }
 
     document.getElementById("addItemBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("addItemBtn");
       const name = document.getElementById("itemNameInput").value.trim();
       const price = Number(document.getElementById("itemPriceInput").value || 0);
       const category_id = document.getElementById("itemCategorySelect").value || null;
-      const image_url = document.getElementById("itemImageInput").value.trim();
       const description = document.getElementById("itemDescInput").value.trim();
+      const itemFile = document.getElementById("itemFileInput").files?.[0];
 
       if (!name) return;
-      const { error } = await supabaseClient.from("menu_items").insert({
-        name, price, category_id, image_url, description, is_available: true
-      });
+      btn.disabled = true;
+      btn.textContent = "جاري الرفع والإضافة...";
 
-      if (error) showMessage("itemsMsg", error.message, false);
-      else {
-        document.getElementById("itemNameInput").value = "";
-        document.getElementById("itemPriceInput").value = "";
-        document.getElementById("itemImageInput").value = "";
-        document.getElementById("itemDescInput").value = "";
-        showMessage("itemsMsg", "تمت إضافة الصنف بنجاح.", true);
-        await loadItems();
+      try {
+        let image_url = "";
+        if (itemFile) {
+          image_url = await uploadImageToStorage(itemFile, "items");
+        }
+
+        const { error } = await supabaseClient.from("menu_items").insert({
+          name, price, category_id, image_url, description, is_available: true
+        });
+
+        if (error) {
+          showMessage("itemsMsg", error.message, false);
+        } else {
+          document.getElementById("itemNameInput").value = "";
+          document.getElementById("itemPriceInput").value = "";
+          document.getElementById("itemDescInput").value = "";
+          document.getElementById("itemFileInput").value = "";
+          setPreview("itemPreviewImg", "itemStatusText", "", "اختياري");
+          showMessage("itemsMsg", "تم رفع الصورة وإضافة الصنف بنجاح.", true);
+          await loadItems();
+        }
+      } catch (err) {
+        showMessage("itemsMsg", err.message || "فشل رفع صورة الصنف.", false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "إضافة صنف";
       }
     });
 
