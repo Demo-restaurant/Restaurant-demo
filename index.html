@@ -924,16 +924,25 @@
 
 
     // تطبيق فوري لأي تعديل في الثيمات والألوان أو الإعدادات والأصناف
+    function applyExternalThemePayload(parsed) {
+      if (!parsed || typeof parsed !== "object") return;
+      if (parsed.active_theme) state.settings.active_theme = parsed.active_theme;
+      if (parsed.theme_colors) state.settings.theme_colors = parsed.theme_colors;
+      applyThemeAndSettings(state.settings);
+    }
+
     window.addEventListener("storage", (e) => {
       if (e.key === THEME_STORAGE_KEY && e.newValue) {
-        try {
-          const parsed = JSON.parse(e.newValue);
-          state.settings.active_theme = parsed.active_theme || state.settings.active_theme;
-          state.settings.theme_colors = parsed.theme_colors || state.settings.theme_colors;
-          applyThemeAndSettings(state.settings);
-        } catch (err) {}
+        try { applyExternalThemePayload(JSON.parse(e.newValue)); } catch (err) {}
       }
     });
+
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        const bc = new BroadcastChannel("mashawi_themes_channel");
+        bc.onmessage = (ev) => applyExternalThemePayload(ev.data);
+      } catch (err) {}
+    }
 
     if (supabaseClient && typeof supabaseClient.channel === "function") {
       try {
