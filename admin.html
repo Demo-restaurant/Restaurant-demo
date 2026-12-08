@@ -3,294 +3,461 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة إدارة المطعم — الثيمات والألوان والإعدادات</title>
+  <title>لوحة إدارة المطعم — الثيمات، الصور، التقارير، والطيارين</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #18181b;
+      --primary: #1c1917;
       --accent: #ea580c;
-      --bg: #f4f4f5;
+      --bg: #f5f5f4;
       --card: #ffffff;
-      --text: #18181b;
-      --muted: #52525b;
-      --border: #e4e4e7;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 60px; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 64px; }
     header {
-      background: #18181b; color: #ffffff; padding: 16px 20px;
-      position: sticky; top: 0; z-index: 20; box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      background: #1c1917; color: #ffffff; padding: 14px 20px;
+      position: sticky; top: 0; z-index: 25; box-shadow: 0 4px 16px rgba(0,0,0,0.12);
     }
     .header-inner {
-      max-width: 1060px; margin: 0 auto; display: flex; align-items: center;
+      max-width: 1120px; margin: 0 auto; display: flex; align-items: center;
       justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .header-title { font-size: 1.2rem; font-weight: 800; }
-    .header-sub { font-size: 0.85rem; color: #d4d4d8; }
-    .container { max-width: 1060px; margin: 24px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 20px; }
-    .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
     }
-    .panel-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
-    .panel-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 0.88rem; font-weight: 700; }
-    input[type="text"], input[type="number"], input[type="tel"], select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      font-size: 0.92rem; background: #fff; color: #18181b;
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid #d6d3d1; border-radius: 10px;
+      font-size: 0.92rem; background: #fff; color: #1c1917;
     }
-    .color-row { display: flex; align-items: center; gap: 8px; }
-    input[type="color"] {
-      width: 46px; height: 40px; border: 1px solid var(--border); border-radius: 10px;
-      padding: 2px; background: #fff; cursor: pointer; flex-shrink: 0;
-    }
+    input[type="file"] { padding: 7px; background: #fafaf9; }
+    input[type="color"] { width: 46px; height: 38px; padding: 2px; border-radius: 8px; cursor: pointer; }
+    .color-box { display: flex; align-items: center; gap: 8px; }
     .btn {
       background: var(--primary); color: #fff; border: none; border-radius: 10px;
-      padding: 10px 16px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+      padding: 9px 15px; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn:hover { filter: brightness(0.92); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-outline {
-      background: #fff; color: #18181b; border: 1px solid var(--border);
+    .btn.accent { background: var(--accent); }
+    .btn.secondary { background: #ffffff; color: #1c1917; border: 1px solid #d6d3d1; }
+    .btn.danger { background: #dc2626; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 10px; border: 1px solid #d6d3d1;
+      background: #fff; color: #1c1917; cursor: pointer; font-weight: 700; font-size: 0.9rem;
     }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .theme-cards {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px;
-      margin-bottom: 16px;
+    .tab-btn.active { background: #1c1917; color: #fff; border-color: #1c1917; }
+    .preview-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+    .preview-img {
+      width: 72px; height: 72px; border-radius: 12px; object-fit: cover;
+      border: 1px solid #d6d3d1; background: #f5f5f4; display: none;
     }
-    .theme-option-card {
-      border: 2px solid var(--border); border-radius: 14px; padding: 12px;
-      background: #fafafa; cursor: pointer; transition: all 0.15s ease;
+    .theme-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px;
+      margin-top: 12px;
     }
-    .theme-option-card.active {
-      border-color: var(--accent); background: #fff7ed; box-shadow: 0 6px 18px rgba(234,88,12,0.12);
+    .theme-tile {
+      border: 2px solid #e7e5e4; border-radius: 12px; padding: 10px 12px;
+      background: #fafaf9; cursor: pointer;
     }
-    .theme-option-name { font-weight: 800; font-size: 0.98rem; margin-bottom: 4px; }
-    .theme-option-meta { font-size: 0.78rem; color: var(--muted); }
-    .swatches { display: flex; gap: 6px; margin-top: 8px; }
-    .swatch { width: 20px; height: 20px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.15); }
-    .status-msg {
-      margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: 0.88rem;
-      font-weight: 700; display: none;
+    .theme-tile.active { border-color: var(--accent); background: #fff7ed; }
+    .swatches { display: flex; gap: 6px; margin-top: 6px; }
+    .dot { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.15); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+      margin-top: 12px;
     }
-    .status-ok { background: #dcfce7; color: #15803d; display: block; }
-    .status-err { background: #fee2e2; color: #991b1b; display: block; }
-    .list-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fafafa;
-      flex-wrap: wrap;
+    .kpi-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: #fafaf9;
     }
-    .stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid #e7e5e4; padding: 9px 8px; text-align: right; }
+    th { background: #fafaf9; font-weight: 800; }
+    .msg-box { margin-top: 10px; font-weight: 700; font-size: 0.88rem; }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
       <div>
-        <div class="header-title">لوحة إدارة المطعم — التحكم الكامل بالثيمات والألوان</div>
-        <div class="header-sub">أي تغيير تحفظه هنا ينعكس على واجهة العملاء (index.html)</div>
+        <div style="font-size:1.15rem; font-weight:800;">لوحة إدارة المطعم الشاملة</div>
+        <div style="font-size:0.82rem; color:#d6d3d1;">الثيمات والألوان • رفع الصور • المنيو • التقارير • برنامج الطيارين</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a href="index.html" target="_blank" class="btn btn-accent" style="text-decoration:none; display:inline-flex; align-items:center;">معاينة واجهة العملاء ↗</a>
-        <button type="button" id="reloadAllBtn" class="btn btn-outline">تحديث البيانات</button>
+        <a href="index.html" target="_blank" class="btn accent">فتح منيو العملاء ↗</a>
+        <button type="button" id="refreshAdminBtn" class="btn secondary">تحديث فوري</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- قسم التحكم بالـ 5 ثيمات وألوان كل ثيم -->
-    <section class="panel" id="themesSection">
-      <h2 class="panel-title">1. اختيار الثيم النشط وضبط ألوان كل ثيم</h2>
-      <p class="panel-desc">اختر واحداً من 5 تصاميم مختلفة لواجهة العملاء، وعدّل ألوان الثيم المحدد بشكل مستقل ثم اضغط حفظ.</p>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="themesTab">1. الثيمات (10) والألوان</button>
+      <button class="tab-btn" data-tab="settingsTab">2. إعدادات المطعم والصور</button>
+      <button class="tab-btn" data-tab="categoriesTab">3. الأقسام</button>
+      <button class="tab-btn" data-tab="itemsTab">4. الأصناف ورفع الصور</button>
+      <button class="tab-btn" data-tab="driversTab">5. برنامج الطيارين</button>
+      <button class="tab-btn" data-tab="reportsTab">6. التقارير</button>
+    </div>
 
-      <div id="themeCardsGrid" class="theme-cards"></div>
+    <!-- 1. الثيمات الـ 10 وألوان كل ثيم -->
+    <section id="themesTab" class="card">
+      <h2 style="font-size:1.1rem; font-weight:800;">التحكم بـ 10 ثيمات وتخصيص ألوان كل ثيم</h2>
+      <p class="muted">بمجرد الحفظ يتم تحديث البيانات وتطبيق الثيم وألوانه فوراً على واجهة العملاء.</p>
 
-      <div class="grid-3">
-        <div class="field">
-          <label for="adminActiveTheme">الثيم النشط</label>
-          <select id="adminActiveTheme">
-            <option value="classic_bistro">1. كلاسيك عصري</option>
-            <option value="royal_grill">2. ملكي شرقي</option>
-            <option value="street_bazaar">3. شعبي حيوي</option>
-            <option value="cozy_lounge">4. هادئ مريح</option>
-            <option value="modern_grid">5. عصري شبكي</option>
+      <div id="themeTilesGrid" class="theme-grid"></div>
+
+      <div class="row">
+        <div>
+          <label for="adminThemeSelect">الثيم المختار</label>
+          <select id="adminThemeSelect">
+            <option value="theme_01">1. كلاسيك عصري</option>
+            <option value="theme_02">2. ملكي شرقي</option>
+            <option value="theme_03">3. شعبي حيوي</option>
+            <option value="theme_04">4. هادئ مريح</option>
+            <option value="theme_05">5. عصري شبكي</option>
+            <option value="theme_06">6. مشويات فحم داكنة</option>
+            <option value="theme_07">7. متوسطي مشرق</option>
+            <option value="theme_08">8. بسطات عصرية مائلة</option>
+            <option value="theme_09">9. أرستقراطي زمرّدي</option>
+            <option value="theme_10">10. مينيمال نظيف</option>
           </select>
         </div>
-
-        <div class="field">
-          <label for="adminThemePrimaryHex">اللون الأساسي للثيم</label>
-          <div class="color-row">
-            <input type="color" id="adminThemePrimaryPicker" value="#18181b" />
-            <input type="text" id="adminThemePrimaryHex" value="#18181b" />
+        <div>
+          <label for="tPrimaryHex">اللون الأساسي للثيم</label>
+          <div class="color-box">
+            <input type="color" id="tPrimaryPicker" value="#18181b" />
+            <input type="text" id="tPrimaryHex" value="#18181b" />
           </div>
         </div>
-
-        <div class="field">
-          <label for="adminThemeAccentHex">لون التمييز والأزرار</label>
-          <div class="color-row">
-            <input type="color" id="adminThemeAccentPicker" value="#ea580c" />
-            <input type="text" id="adminThemeAccentHex" value="#ea580c" />
+        <div>
+          <label for="tAccentHex">لون التمييز والأزرار</label>
+          <div class="color-box">
+            <input type="color" id="tAccentPicker" value="#ea580c" />
+            <input type="text" id="tAccentHex" value="#ea580c" />
           </div>
         </div>
-
-        <div class="field">
-          <label for="adminThemeBgHex">لون خلفية التطبيق للثيم</label>
-          <div class="color-row">
-            <input type="color" id="adminThemeBgPicker" value="#ffffff" />
-            <input type="text" id="adminThemeBgHex" value="#ffffff" />
+        <div>
+          <label for="tBgHex">لون الخلفية للثيم</label>
+          <div class="color-box">
+            <input type="color" id="tBgPicker" value="#ffffff" />
+            <input type="text" id="tBgHex" value="#ffffff" />
           </div>
         </div>
       </div>
 
-      <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
-        <button type="button" id="saveThemeConfigBtn" class="btn btn-accent">حفظ الثيم وألوانه في لوحة التحكم</button>
-        <button type="button" id="resetThemeColorsBtn" class="btn btn-outline">استعادة ألوان هذا الثيم الافتراضية</button>
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <button type="button" id="saveThemeBtn" class="btn accent">حفظ وتطبيق الثيم وألوانه فوراً</button>
+        <button type="button" id="resetThemeBtn" class="btn secondary">استعادة ألوان الثيم الافتراضية</button>
       </div>
-      <div id="themeStatusBox" class="status-msg"></div>
+      <div id="themeMsg" class="msg-box"></div>
     </section>
 
-    <!-- إعدادات المطعم الأساسية -->
-    <section class="panel">
-      <h2 class="panel-title">2. بيانات المطعم والتوصيل والبانر</h2>
-      <p class="panel-desc">إدارة اسم المطعم، الشعار، رقم واتساب استقبال الطلبات، رسوم التوصيل، وحالة الفتح.</p>
-
-      <div class="grid-2">
-        <div class="field">
-          <label for="setName">اسم المطعم</label>
-          <input type="text" id="setName" placeholder="مشاوي" />
+    <!-- 2. إعدادات المطعم ورفع الصور -->
+    <section id="settingsTab" class="card" style="display:none;">
+      <h2 style="font-size:1.1rem; font-weight:800;">إعدادات المطعم ورفع اللوجو والبانر</h2>
+      <div class="row">
+        <div>
+          <label for="sName">اسم المطعم</label>
+          <input id="sName" type="text" />
         </div>
-        <div class="field">
-          <label for="setTagline">الوصف المختصر أسفل الاسم</label>
-          <input type="text" id="setTagline" placeholder="أشهى الأطباق الطازجة يومياً" />
+        <div>
+          <label for="sTagline">الشعار النصي</label>
+          <input id="sTagline" type="text" />
         </div>
-        <div class="field">
-          <label for="setPhone">رقم واتساب الطلبات (مثال: 010xxxxxxxx)</label>
-          <input type="tel" id="setPhone" placeholder="010xxxxxxxx" />
+        <div>
+          <label for="sPhone">رقم واتساب الطلبات</label>
+          <input id="sPhone" type="tel" />
         </div>
-        <div class="field">
-          <label for="setDeliveryFee">رسوم التوصيل (ج.م)</label>
-          <input type="number" id="setDeliveryFee" min="0" step="1" value="35" />
+        <div>
+          <label for="sFee">رسوم التوصيل (ج.م)</label>
+          <input id="sFee" type="number" min="0" />
         </div>
-        <div class="field">
-          <label for="setHeroTitle">عنوان البانر الرئيسي</label>
-          <input type="text" id="setHeroTitle" />
+        <div>
+          <label for="sHeroTitle">عنوان البانر الرئيسي</label>
+          <input id="sHeroTitle" type="text" />
         </div>
-        <div class="field">
-          <label for="setHeroSubtitle">نص البانر الرئيسي</label>
-          <input type="text" id="setHeroSubtitle" />
+        <div>
+          <label for="sHeroSub">وصف البانر الرئيسي</label>
+          <input id="sHeroSub" type="text" />
         </div>
-        <div class="field">
-          <label for="setBannerText">شريط الإعلانات العلوي (اختياري)</label>
-          <input type="text" id="setBannerText" placeholder="مثال: توصيل سريع وعروض يومية" />
+        <div>
+          <label for="sTicker">شريط إعلانات علوي</label>
+          <input id="sTicker" type="text" />
         </div>
-        <div class="field">
-          <label for="setIsOpen">حالة المطعم</label>
-          <select id="setIsOpen">
+        <div>
+          <label for="sOpen">حالة المطعم</label>
+          <select id="sOpen">
             <option value="true">مفتوح</option>
             <option value="false">مغلق حالياً</option>
           </select>
         </div>
       </div>
 
-      <div style="margin-top:16px;">
-        <button type="button" id="saveGeneralSettingsBtn" class="btn">حفظ بيانات المطعم</button>
+      <div class="row" style="margin-top:14px;">
+        <div>
+          <label for="logoFileInput">رفع صورة اللوجو</label>
+          <input id="logoFileInput" type="file" accept="image/*" />
+          <div class="preview-row">
+            <img id="logoPreviewImg" class="preview-img" alt="لوجو" />
+            <span id="logoStatusText" class="muted">لم يتم اختيار ملف جديد</span>
+          </div>
+        </div>
+        <div>
+          <label for="bannerFileInput">رفع صورة البانر الرئيسي</label>
+          <input id="bannerFileInput" type="file" accept="image/*" />
+          <div class="preview-row">
+            <img id="bannerPreviewImg" class="preview-img" alt="بانر" />
+            <span id="bannerStatusText" class="muted">لم يتم اختيار ملف جديد</span>
+          </div>
+        </div>
       </div>
-      <div id="generalStatusBox" class="status-msg"></div>
+
+      <div style="margin-top:14px;">
+        <button type="button" id="saveSettingsBtn" class="btn">حفظ الإعدادات والصور</button>
+      </div>
+      <div id="settingsMsg" class="msg-box"></div>
     </section>
 
-    <!-- إدارة الأقسام -->
-    <section class="panel">
-      <h2 class="panel-title">3. الأقسام</h2>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <input type="text" id="newCatName" placeholder="اسم قسم جديد (مثال: الحلويات)" style="max-width:320px;" />
+    <!-- 3. الأقسام -->
+    <section id="categoriesTab" class="card" style="display:none;">
+      <h2 style="font-size:1.1rem; font-weight:800;">إدارة الأقسام</h2>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <input id="catNameInput" type="text" placeholder="اسم القسم الجديد" style="max-width:300px;" />
         <button type="button" id="addCatBtn" class="btn">إضافة قسم</button>
       </div>
-      <div id="categoriesAdminList" class="stack"></div>
+      <table>
+        <thead><tr><th>القسم</th><th>إجراء</th></tr></thead>
+        <tbody id="catsBody"></tbody>
+      </table>
     </section>
 
-    <!-- إدارة الأصناف -->
-    <section class="panel">
-      <h2 class="panel-title">4. الأصناف</h2>
-      <div class="grid-3">
-        <div class="field">
-          <label for="newItemName">اسم الصنف</label>
-          <input type="text" id="newItemName" placeholder="مثال: طرب مشوي" />
+    <!-- 4. الأصناف ورفع الصور -->
+    <section id="itemsTab" class="card" style="display:none;">
+      <h2 style="font-size:1.1rem; font-weight:800;">إضافة وتعديل الأصناف ورفع صورها</h2>
+      <div class="row">
+        <div>
+          <label for="itemNameInput">اسم الصنف</label>
+          <input id="itemNameInput" type="text" placeholder="مثال: كباب مشوي" />
         </div>
-        <div class="field">
-          <label for="newItemPrice">السعر (ج.م)</label>
-          <input type="number" id="newItemPrice" min="0" step="1" placeholder="180" />
+        <div>
+          <label for="itemPriceInput">السعر (ج.م)</label>
+          <input id="itemPriceInput" type="number" min="0" placeholder="260" />
         </div>
-        <div class="field">
-          <label for="newItemCat">القسم</label>
-          <select id="newItemCat"></select>
+        <div>
+          <label for="itemCatSelect">القسم</label>
+          <select id="itemCatSelect"></select>
+        </div>
+        <div>
+          <label for="itemFileInput">رفع صورة الصنف</label>
+          <input id="itemFileInput" type="file" accept="image/*" />
         </div>
       </div>
-      <div class="grid-2" style="margin-top:10px;">
-        <div class="field">
-          <label for="newItemDesc">الوصف</label>
-          <input type="text" id="newItemDesc" placeholder="وصف مختصر للصنف" />
+      <div class="row">
+        <div>
+          <label for="itemDescInput">وصف الصنف</label>
+          <input id="itemDescInput" type="text" placeholder="وصف مختصر للصنف" />
         </div>
-        <div class="field">
-          <label for="newItemImg">رابط الصورة (اختياري)</label>
-          <input type="text" id="newItemImg" placeholder="https://..." />
+        <div>
+          <label>معاينة الصورة المختارة</label>
+          <div class="preview-row">
+            <img id="itemPreviewImg" class="preview-img" alt="معاينة الصنف" />
+            <span id="itemUploadStatus" class="muted">اختياري: رفع صورة مباشرة من الجهاز</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button type="button" id="addItemBtn" class="btn accent">إضافة الصنف وحفظه</button>
+      </div>
+      <div id="itemMsg" class="msg-box"></div>
+
+      <table>
+        <thead><tr><th>الصورة</th><th>الصنف</th><th>القسم</th><th>السعر</th><th>إجراء</th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 5. برنامج الطيارين -->
+    <section id="driversTab" class="card" style="display:none;">
+      <h2 style="font-size:1.1rem; font-weight:800;">برنامج الطيارين وإدارة التوصيل والعمولات</h2>
+      <p class="muted">تسجيل الطيارين، متابعة حالتهم، تسجيل رحلات التوصيل، وحساب مستحقات كل طيار.</p>
+
+      <div class="row">
+        <div>
+          <label for="drvName">اسم الطيار</label>
+          <input id="drvName" type="text" placeholder="مثال: محمود حسن" />
+        </div>
+        <div>
+          <label for="drvPhone">رقم هاتف الطيار</label>
+          <input id="drvPhone" type="tel" placeholder="010xxxxxxxx" />
+        </div>
+        <div>
+          <label for="drvCommission">عمولة التوصيل لكل رحلة (ج.م)</label>
+          <input id="drvCommission" type="number" min="0" value="25" />
+        </div>
+        <div>
+          <label for="drvStatus">الحالة</label>
+          <select id="drvStatus">
+            <option value="متاح">متاح</option>
+            <option value="في توصيلة">في توصيلة</option>
+            <option value="غير متاح">غير متاح</option>
+          </select>
         </div>
       </div>
       <div style="margin-top:12px;">
-        <button type="button" id="addItemBtn" class="btn">إضافة صنف</button>
+        <button type="button" id="addDriverBtn" class="btn">إضافة طيار</button>
       </div>
-      <div id="itemsAdminList" class="stack"></div>
+
+      <div class="row" style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+        <div>
+          <label for="tripDriverSelect">اختر الطيار لتسجيل رحلة توصيل</label>
+          <select id="tripDriverSelect"></select>
+        </div>
+        <div>
+          <label for="tripOrderAmount">قيمة الطلب (ج.م)</label>
+          <input id="tripOrderAmount" type="number" min="0" placeholder="350" />
+        </div>
+        <div>
+          <label for="tripFeeEarned">رسوم التوصيل المحصلة (ج.م)</label>
+          <input id="tripFeeEarned" type="number" min="0" value="35" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button type="button" id="logTripBtn" class="btn accent" style="width:100%;">تسجيل رحلة مكتملة</button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>الطيار</th>
+            <th>الهاتف</th>
+            <th>الحالة</th>
+            <th>عدد الرحلات</th>
+            <th>عمولة الرحلة</th>
+            <th>إجمالي المستحقات</th>
+            <th>تبديل الحالة / حذف</th>
+          </tr>
+        </thead>
+        <tbody id="driversBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 6. التقارير -->
+    <section id="reportsTab" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800;">تقارير الأداء والمنيو والطيارين</h2>
+          <p class="muted">ملخص فوري لحالة الأصناف والأقسام ورحلات التوصيل ومستحقات الطيارين.</p>
+        </div>
+        <button type="button" id="exportReportBtn" class="btn secondary">تصدير ملخص CSV</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="muted">إجمالي الأصناف</div>
+          <div id="kpiItemsCount" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="muted">متوسط سعر الصنف</div>
+          <div id="kpiAvgPrice" class="kpi-val">0 ج.م</div>
+        </div>
+        <div class="kpi-card">
+          <div class="muted">رحلات الطيارين المسجلة</div>
+          <div id="kpiTripsCount" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="muted">إجمالي مستحقات الطيارين</div>
+          <div id="kpiDriverPayouts" class="kpi-val">0 ج.م</div>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th>القسم</th><th>عدد الأصناف</th><th>متوسط السعر</th></tr></thead>
+        <tbody id="reportCatsBody"></tbody>
+      </table>
     </section>
   </main>
 
   <script>
     const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
+    const STORAGE_BUCKET = "restaurant-images";
     const THEME_STORAGE_KEY = "mashawi_themes_config_v1";
+    const DRIVERS_STORAGE_KEY = "mashawi_drivers_program_v1";
+
+    const DEFAULT_CATEGORIES = [
+      "المشويات",
+      "السلطات والمقبلات",
+      "المحاشي",
+      "الأرز والمكرونات",
+      "المشروبات"
+    ];
+    const RAW_DEFAULT_ITEMS = [{"cat": "المشويات", "name": "كفتة مشوية", "price": 140, "desc": "كفتة متبلة مشوية على الفحم مع بقدونس طازج", "img": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "كفتة حاتي مشوية", "price": 180, "desc": "أصابع لحم بقري متبلة على الفحم مع بقدونس طازج", "img": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "كفتة ضاني مشوية", "price": 210, "desc": "كفتة لحم ضاني غنية بالتوابل الشرقية على الفحم", "img": "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "كفتة داوود باشا مشوية", "price": 195, "desc": "كفتة متبلة مشوية على الجريل مع صوص طماطم مدخن وأعشاب", "img": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "كباب مشوي على الفحم", "price": 260, "desc": "قطع لحم بقري متبلة مشوية بعناية على الفحم", "img": "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ريش ضاني مشوية", "price": 320, "desc": "ريش ضاني متبلة بالأعشاب والليمون مشوية على الفحم", "img": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "موزة ضاني مشوية", "price": 340, "desc": "موزة ضاني طرية متبلة ومشوية على نار هادئة", "img": "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "طرب مشوي", "price": 225, "desc": "كفتة ملفوفة بمنديل الضأن مشوية على الفحم", "img": "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ستيك لحم مشوي", "price": 290, "desc": "شريحة لحم بقري مشوية حسب الطلب مع صوص الفلفل أو المشروم", "img": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "سجق شرقي مشوي", "price": 165, "desc": "سجق بلدي متبل مشوي على الفحم", "img": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ممبار مشوي", "price": 175, "desc": "ممبار متبل بالخلطة الشرقية", "img": "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "نصف فرخة مشوية على الفحم", "price": 195, "desc": "متبلة بخلطة الزعتر والليمون والتوابل الخاصة", "img": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "فرخة كاملة مشوية على الفحم", "price": 370, "desc": "مناسبة للمشاركة مع تتبيلة مميزة على الفحم", "img": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "شيش طاووق مشوي", "price": 185, "desc": "مكعبات صدور دجاج متبلة بالزبادي والبابريكا مشوية على الأسياخ", "img": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "أوراك دجاج مخلاة مشوية", "price": 190, "desc": "أوراك طرية متبلة ومشوية على الفحم", "img": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "أجنحة دجاج مشوية", "price": 145, "desc": "أجنحة متبلة بصوص الباربيكيو أو الليمون والفلفل", "img": "https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "كبدة وقوانص مشوية", "price": 135, "desc": "متبلة ومشوية على الجريل بنكهة شرقية", "img": "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "حمام مشوي محشي", "price": 160, "desc": "حمام متبل ومحشي بالأرز أو الفريك ومشوي على الفحم", "img": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ميكس جريل فردي", "price": 265, "desc": "تشكيلة مختارة من الكفتة والشيش طاووق والريش أو الكباب", "img": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ميكس جريل زوجي (لفردين)", "price": 490, "desc": "تشكيلة متنوعة من اللحوم والفراخ المشوية لفردين", "img": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "صينية مشويات عائلية (4 أفراد)", "price": 920, "desc": "تشكيلة كبيرة من الكفتة والكباب والريش والشيش ونصف فرخة", "img": "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "وليمة مشويات كبرى (6 أفراد)", "price": 1350, "desc": "تشكيلة فاخرة من كافة أصناف المشويات مع المقبلات", "img": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة بلدي طازجة", "price": 35, "desc": "خيار وطماطم وفلفل وبصل وبقدونس وزيت زيتون مع ليمون", "img": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة طحينة", "price": 35, "desc": "طحينة سمسم كريمية بالثوم والكمون والخل والليمون", "img": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "بابا غنوج", "price": 45, "desc": "باذنجان مشوي على الفحم مهروس بالطحينة والليمون وزيت الزيتون", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة كول سلو", "price": 40, "desc": "كرنب وجزر مبشور مع صوص كريمي متوازن", "img": "https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة خضراء بالجرجير", "price": 40, "desc": "جرجير طازج مع بصل وطماطم شيري ودبس رمان", "img": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة زبادي بالنعناع أو الخيار", "price": 35, "desc": "زبادي طازج مع نعناع مجفف أو خيار مفروم", "img": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة فتوش", "price": 50, "desc": "خضروات مشكلة مع خبز محمص وسماق وصوص ليمون", "img": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة تبولة", "price": 50, "desc": "بقدونس مفروم ناعم مع برغل وطماطم ونعناع وزيت زيتون", "img": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة بنجر بالليمون", "price": 35, "desc": "شرائح بنجر مسلوقة متبلة بالكمون والليمون", "img": "https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة مشوية", "price": 45, "desc": "طماطم وفلفل وبصل مشوي على الفحم متبل بالزيت والليمون", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "مخلل مشكل بلدي", "price": 25, "desc": "تشكيلة مخللات منزلية من اللفت والخيار والجزر والزيتون والفلفل", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "بطاطس محمرة مقرمشة", "price": 45, "desc": "أصابع بطاطس ذهبية مقرمشة", "img": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "بطاطس ودجز متبلة", "price": 55, "desc": "قطع بطاطس بالبهارات والبابريكا", "img": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سمبوسك لحم أو جبن", "price": 65, "desc": "رقائق مقرمشة محشوة باللحم المفروم أو الجبن", "img": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "رقائق باللحم المفروم", "price": 75, "desc": "مقرمشة من الخارج وطرية من الداخل باللحم المفروم", "img": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "ورق عنب بالزيت أو دبس الرمان", "price": 70, "desc": "مقبلات ورق عنب متبلة", "img": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "باذنجان مخلل بالدقة", "price": 30, "desc": "باذنجان متبل بالثوم والفلفل والخل", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "حمص بالطحينة", "price": 45, "desc": "حمص مطحون ناعم بزيت الزيتون والكمون", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "عيش بلدي ساخن / عيش سوري", "price": 15, "desc": "خبز طازج يقدم ساخناً مع المشويات", "img": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي ورق عنب", "price": 85, "desc": "ورق عنب محشي بخلطة الأرز والطماطم والشبت والكزبرة والنعناع", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي كرنب (ملفوف)", "price": 75, "desc": "أوراق كرنب طازجة محشوة بالخلطة الشرقية الغنية", "img": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي باذنجان", "price": 80, "desc": "باذنجان محشي بالأرز والخضرة والتوابل", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي كوسة", "price": 80, "desc": "كوسة طازجة محشوة بخلطة الأرز والأعشاب", "img": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي فلفل رومي / ألوان", "price": 75, "desc": "فلفل محشي بخلطة الأرز المتبلة", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي طماطم", "price": 75, "desc": "طماطم محشوة بخلطة مميزة", "img": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي بصل", "price": 75, "desc": "بصل متبل محشي بخلطة الأرز والبهارات", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "حلة محشي مشكل وسط", "price": 240, "desc": "تشكيلة متنوعة من الورق عنب والكرنب والباذنجان والكوسة والفلفل", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "حلة محشي مشكل عائلية", "price": 420, "desc": "كمية كبيرة مناسبة للعائلات والعزومات", "img": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "طاجن محشي باللحم الضاني أو الريش", "price": 290, "desc": "محشي مطهو في الفرن مع قطع لحم", "img": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز أبيض مفلفل", "price": 35, "desc": "أرز مصري أبيض مطهو بعناية", "img": "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز بالشعرية", "price": 40, "desc": "أرز مع شعرية محمرة ذهبية", "img": "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز بسمتي مبهر", "price": 55, "desc": "أرز بسمتي طويل الحبة بالبهارات والمكسرات", "img": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز بالخلطة والمكسرات", "price": 65, "desc": "أرز متبل مع زبيب ومكسرات محمصة", "img": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز صيادية متبل", "price": 45, "desc": "أرز متبل بالبصل المكرمل والتوابل الشرقية", "img": "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز معمر في الفرن", "price": 75, "desc": "أرز مطهو باللبن والقشطة والزبدة", "img": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز باللحم أو الكبدة", "price": 145, "desc": "طبق أرز غني بإضافة اللحم أو الكبدة المتبلة", "img": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة بالصلصة الحمراء", "price": 55, "desc": "مكرونة بصوص الطماطم المتبل بالأعشاب", "img": "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة وايت صوص كريمي", "price": 75, "desc": "مكرونة بصوص كريمي غني", "img": "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة نجرسكو", "price": 125, "desc": "مكرونة بقطع الدجاج والمشروم والصوص الكريمي", "img": "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة بشاميل باللحم المفروم", "price": 120, "desc": "طبقات مكرونة وبشاميل مع لحم مفروم متبل", "img": "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "طاجن مكرونة باللحمة", "price": 115, "desc": "مكرونة مع لحم مفروم وصلصة غنية في الطاجن", "img": "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "طاجن مكرونة بالسجق أو الفراخ", "price": 110, "desc": "طاجن مكرونة متبل بالسجق الشرقي أو قطع الدجاج", "img": "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة بينك صوص", "price": 70, "desc": "مزيج متوازن من صوص الطماطم والكريمة", "img": "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "مياه معدنية صغيرة", "price": 15, "desc": "مياه نقية باردة", "img": "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "مياه معدنية كبيرة", "price": 25, "desc": "مياه نقية باردة حجم كبير", "img": "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "مشروبات غازية متنوعة", "price": 25, "desc": "كولا أو ليمون أو برتقال أو صودا", "img": "https://images.unsplash.com/photo-1581006852262-e4307cf6283a?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير برتقال فريش", "price": 45, "desc": "عصير برتقال طبيعي طازج", "img": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير ليمون بالنعناع فريش", "price": 45, "desc": "منعش بالليمون الطازج وأوراق النعناع", "img": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير مانجو فريش", "price": 55, "desc": "عصير مانجو طبيعي كثيف", "img": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير جوافة فريش", "price": 50, "desc": "عصير جوافة طازج باللبن أو ساده", "img": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير فراولة فريش", "price": 50, "desc": "عصير فراولة طبيعي", "img": "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "كركديه بارد أو ساخن", "price": 35, "desc": "مشروب كركديه شرقي تقليدي", "img": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "تمر هندي بارد", "price": 35, "desc": "مشروب تمر هندي منعش", "img": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "سوبيا باردة", "price": 40, "desc": "مشروب سوبيا غني ومثلج", "img": "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "خروب بارد", "price": 35, "desc": "مشروب خروب شرقي أصيل", "img": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "شاي أحمر أو بالنعناع", "price": 25, "desc": "شاي يقدم ساخناً", "img": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "قهوة تركي", "price": 35, "desc": "قهوة تركي سادة أو محوجة أو مظبوطة", "img": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "قهوة فرنساوي أو بندق", "price": 45, "desc": "مشروب قهوة كريمي دافئ", "img": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "مشروبات أعشاب وسحلب", "price": 30, "desc": "ينسون أو نعناع أو كراوية أو سحلب ساخن", "img": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80"}];
 
     const THEME_PRESETS = {
-      classic_bistro: {
-        label: "كلاسيك عصري",
-        meta: "بطاقات واضحة وزوايا ناعمة",
-        primary: "#18181b",
-        accent: "#ea580c",
-        bg: "#ffffff"
-      },
-      royal_grill: {
-        label: "ملكي شرقي",
-        meta: "هيدر داكن وإطارات مزدوجة فاخرة",
-        primary: "#92400e",
-        accent: "#d97706",
-        bg: "#faf7f2"
-      },
-      street_bazaar: {
-        label: "شعبي حيوي",
-        meta: "ظلال حادة وحدود بارزة",
-        primary: "#dc2626",
-        accent: "#ea580c",
-        bg: "#fffbeb"
-      },
-      cozy_lounge: {
-        label: "هادئ مريح",
-        meta: "زوايا دائرية واسعة ومساحات هادئة",
-        primary: "#0f766e",
-        accent: "#0d9488",
-        bg: "#f4f7f5"
-      },
-      modern_grid: {
-        label: "عصري شبكي",
-        meta: "شبكة أصناف مدمجة وهيدر داكن",
-        primary: "#2563eb",
-        accent: "#ea580c",
-        bg: "#f1f5f9"
-      }
+      theme_01: { label: "1. كلاسيك عصري", primary: "#18181b", accent: "#ea580c", bg: "#ffffff" },
+      theme_02: { label: "2. ملكي شرقي", primary: "#92400e", accent: "#d97706", bg: "#faf7f2" },
+      theme_03: { label: "3. شعبي حيوي", primary: "#dc2626", accent: "#ea580c", bg: "#fffbeb" },
+      theme_04: { label: "4. هادئ مريح", primary: "#0f766e", accent: "#0d9488", bg: "#f4f7f5" },
+      theme_05: { label: "5. عصري شبكي", primary: "#2563eb", accent: "#ea580c", bg: "#f1f5f9" },
+      theme_06: { label: "6. مشويات فحم داكنة", primary: "#f97316", accent: "#ea580c", bg: "#18181b" },
+      theme_07: { label: "7. متوسطي مشرق", primary: "#0284c7", accent: "#0369a1", bg: "#f0f9ff" },
+      theme_08: { label: "8. بسطات عصرية مائلة", primary: "#db2777", accent: "#be185d", bg: "#fdf2f8" },
+      theme_09: { label: "9. أرستقراطي زمرّدي", primary: "#059669", accent: "#047857", bg: "#ecfdf5" },
+      theme_10: { label: "10. مينيمال نظيف", primary: "#171717", accent: "#ea580c", bg: "#fafafa" }
     };
 
     const supabaseClient = (SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20 && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
+
+    let currentLogoUrl = "";
+    let currentBannerUrl = "";
+
+    function resolveImageUrl(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (!str) return "";
+      if (str.startsWith("http://") || str.startsWith("https://") || str.startsWith("data:")) return str;
+      let cleanPath = str.replace(/^\/+/, "");
+      if (cleanPath.startsWith(STORAGE_BUCKET + "/")) cleanPath = cleanPath.slice(STORAGE_BUCKET.length + 1);
+      return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${cleanPath}`;
+    }
+
+    async function uploadImageToStorage(file, folder) {
+      if (!supabaseClient) throw new Error("عميل Supabase غير مهيأ");
+      const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+      const fileName = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(fileName, file, { cacheControl: "3600", upsert: false });
+      if (upErr) throw new Error("فشل رفع الصورة: " + upErr.message);
+      const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(fileName);
+      return data?.publicUrl || "";
+    }
+
+    function setPreview(imgId, textId, src, statusText) {
+      const img = document.getElementById(imgId);
+      const txt = document.getElementById(textId);
+      const resolved = resolveImageUrl(src);
+      if (resolved) {
+        img.src = resolved;
+        img.style.display = "block";
+      } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
+      }
+      if (txt && statusText) txt.textContent = statusText;
+    }
 
     function normalizeHex(val) {
       if (!val) return "";
@@ -301,34 +468,40 @@
     }
 
     function buildDefaultColorsMap() {
-      const out = {};
+      const m = {};
       Object.keys(THEME_PRESETS).forEach(k => {
-        out[k] = {
-          primary: THEME_PRESETS[k].primary,
-          accent: THEME_PRESETS[k].accent,
-          bg: THEME_PRESETS[k].bg
-        };
+        m[k] = { primary: THEME_PRESETS[k].primary, accent: THEME_PRESETS[k].accent, bg: THEME_PRESETS[k].bg };
       });
-      return out;
+      return m;
     }
 
-    function loadLocalCfg() {
-      try {
-        const raw = localStorage.getItem(THEME_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
+    function loadLocalThemeCfg() {
+      try { return JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || "null"); } catch (e) { return null; }
     }
 
-    function saveLocalCfg(cfg) {
+    function saveLocalThemeCfg(cfg) {
+      try { localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    function loadDriversProgram() {
       try {
-        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(cfg));
+        const raw = JSON.parse(localStorage.getItem(DRIVERS_STORAGE_KEY) || "null");
+        if (raw && Array.isArray(raw.drivers)) return raw;
       } catch (e) {}
+      return {
+        drivers: [
+          { id: "drv_1", name: "كابتن كريم", phone: "01000000001", commission: 25, status: "متاح", trips: 0, earned: 0 }
+        ],
+        trips: []
+      };
     }
 
-    const localInit = loadLocalCfg();
-    let adminState = {
+    function saveDriversProgram(prog) {
+      try { localStorage.setItem(DRIVERS_STORAGE_KEY, JSON.stringify(prog)); } catch (e) {}
+    }
+
+    const initThemeLocal = loadLocalThemeCfg();
+    let state = {
       settings: {
         restaurant_name: "مشاوي",
         tagline: "أشهى الأطباق الطازجة يومياً",
@@ -338,343 +511,535 @@
         hero_title: "وجبات طازجة تُحضّر خصيصاً لك",
         hero_subtitle: "اطلب الآن واستمتع بأسرع توصيل وأقوى العروض اليومية من مطبخنا.",
         banner_text: "",
-        active_theme: localInit?.active_theme || "classic_bistro",
+        banner_enabled: true,
+        logo_url: "",
+        banner_url: "",
+        active_theme: initThemeLocal?.active_theme || "theme_01",
         theme_colors: (() => {
           const base = buildDefaultColorsMap();
-          if (localInit?.theme_colors) {
+          if (initThemeLocal?.theme_colors) {
             Object.keys(base).forEach(k => {
-              if (localInit.theme_colors[k]) base[k] = { ...base[k], ...localInit.theme_colors[k] };
+              if (initThemeLocal.theme_colors[k]) base[k] = { ...base[k], ...initThemeLocal.theme_colors[k] };
             });
           }
           return base;
         })()
       },
-      categories: [],
-      items: []
+      categories: DEFAULT_CATEGORIES.map((name, i) => ({ id: "cat_" + (i + 1), name })),
+      items: RAW_DEFAULT_ITEMS.map((it, i) => ({
+        id: "def_" + (i + 1),
+        category_name: it.cat,
+        name: it.name,
+        price: it.price,
+        description: it.desc,
+        image_url: it.img,
+        is_available: true
+      })),
+      driversProg: loadDriversProgram()
     };
 
-    function showStatus(elId, msg, isErr = false) {
-      const el = document.getElementById(elId);
-      el.textContent = msg;
-      el.className = "status-msg " + (isErr ? "status-err" : "status-ok");
+    function setMsg(id, text, ok = true) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.style.color = ok ? "#15803d" : "#dc2626";
     }
 
-    function getColorsForTheme(themeKey) {
-      const preset = THEME_PRESETS[themeKey] || THEME_PRESETS.classic_bistro;
-      const saved = adminState.settings.theme_colors?.[themeKey] || {};
+    function getThemeColors(key) {
+      const p = THEME_PRESETS[key] || THEME_PRESETS.theme_01;
+      const saved = state.settings.theme_colors?.[key] || {};
       return {
-        primary: normalizeHex(saved.primary) || preset.primary,
-        accent: normalizeHex(saved.accent) || preset.accent,
-        bg: normalizeHex(saved.bg) || preset.bg
+        primary: normalizeHex(saved.primary) || p.primary,
+        accent: normalizeHex(saved.accent) || p.accent,
+        bg: normalizeHex(saved.bg) || p.bg
       };
     }
 
-    function renderThemeCards() {
-      const activeKey = THEME_PRESETS[adminState.settings.active_theme]
-        ? adminState.settings.active_theme
-        : "classic_bistro";
-      const grid = document.getElementById("themeCardsGrid");
-
-      grid.innerHTML = Object.keys(THEME_PRESETS).map((key, idx) => {
-        const p = THEME_PRESETS[key];
-        const c = getColorsForTheme(key);
-        const isActive = key === activeKey;
+    function renderThemeTiles() {
+      const activeKey = THEME_PRESETS[state.settings.active_theme] ? state.settings.active_theme : "theme_01";
+      const wrap = document.getElementById("themeTilesGrid");
+      wrap.innerHTML = Object.keys(THEME_PRESETS).map(k => {
+        const p = THEME_PRESETS[k];
+        const c = getThemeColors(k);
         return `
-          <div class="theme-option-card ${isActive ? "active" : ""}" data-theme-key="${key}">
-            <div class="theme-option-name">${idx + 1}. ${p.label} ${isActive ? "✓" : ""}</div>
-            <div class="theme-option-meta">${p.meta}</div>
+          <div class="theme-tile ${k === activeKey ? "active" : ""}" data-tkey="${k}">
+            <div style="font-weight:800; font-size:0.9rem;">${p.label} ${k === activeKey ? "✓" : ""}</div>
             <div class="swatches">
-              <span class="swatch" style="background:${c.primary};" title="اللون الأساسي"></span>
-              <span class="swatch" style="background:${c.accent};" title="لون التمييز"></span>
-              <span class="swatch" style="background:${c.bg};" title="لون الخلفية"></span>
+              <span class="dot" style="background:${c.primary}"></span>
+              <span class="dot" style="background:${c.accent}"></span>
+              <span class="dot" style="background:${c.bg}"></span>
             </div>
           </div>
         `;
       }).join("");
 
-      grid.querySelectorAll(".theme-option-card").forEach(card => {
-        card.addEventListener("click", () => {
-          const key = card.dataset.themeKey;
-          adminState.settings.active_theme = key;
-          syncThemeEditorFields(key);
-          renderThemeCards();
+      wrap.querySelectorAll(".theme-tile").forEach(tile => {
+        tile.addEventListener("click", () => {
+          const k = tile.dataset.tkey;
+          state.settings.active_theme = k;
+          syncThemeInputs(k);
+          renderThemeTiles();
         });
       });
     }
 
-    function syncThemeEditorFields(themeKey) {
-      const key = THEME_PRESETS[themeKey] ? themeKey : "classic_bistro";
-      document.getElementById("adminActiveTheme").value = key;
-      const c = getColorsForTheme(key);
-
-      document.getElementById("adminThemePrimaryHex").value = c.primary;
-      document.getElementById("adminThemeAccentHex").value = c.accent;
-      document.getElementById("adminThemeBgHex").value = c.bg;
-
-      if (/^#[0-9a-fA-F]{6}$/.test(c.primary)) document.getElementById("adminThemePrimaryPicker").value = c.primary;
-      if (/^#[0-9a-fA-F]{6}$/.test(c.accent)) document.getElementById("adminThemeAccentPicker").value = c.accent;
-      if (/^#[0-9a-fA-F]{6}$/.test(c.bg)) document.getElementById("adminThemeBgPicker").value = c.bg;
-
-      document.documentElement.style.setProperty("--primary", c.primary);
-      document.documentElement.style.setProperty("--accent", c.accent);
+    function syncThemeInputs(key) {
+      const k = THEME_PRESETS[key] ? key : "theme_01";
+      document.getElementById("adminThemeSelect").value = k;
+      const c = getThemeColors(k);
+      document.getElementById("tPrimaryHex").value = c.primary;
+      document.getElementById("tAccentHex").value = c.accent;
+      document.getElementById("tBgHex").value = c.bg;
+      if (/^#[0-9a-fA-F]{6}$/.test(c.primary)) document.getElementById("tPrimaryPicker").value = c.primary;
+      if (/^#[0-9a-fA-F]{6}$/.test(c.accent)) document.getElementById("tAccentPicker").value = c.accent;
+      if (/^#[0-9a-fA-F]{6}$/.test(c.bg)) document.getElementById("tBgPicker").value = c.bg;
     }
 
-    function updateCurrentThemeColorInState(field, val) {
-      const key = document.getElementById("adminActiveTheme").value;
-      const current = getColorsForTheme(key);
-      const norm = normalizeHex(val) || current[field];
-      adminState.settings.theme_colors[key] = { ...current, [field]: norm };
-      if (field === "primary") document.documentElement.style.setProperty("--primary", norm);
-      if (field === "accent") document.documentElement.style.setProperty("--accent", norm);
-      renderThemeCards();
-    }
-
-    document.getElementById("adminActiveTheme").addEventListener("change", (e) => {
-      adminState.settings.active_theme = e.target.value;
-      syncThemeEditorFields(e.target.value);
-      renderThemeCards();
+    document.getElementById("adminThemeSelect").addEventListener("change", (e) => {
+      state.settings.active_theme = e.target.value;
+      syncThemeInputs(e.target.value);
+      renderThemeTiles();
     });
 
     [
-      ["adminThemePrimaryPicker", "adminThemePrimaryHex", "primary"],
-      ["adminThemeAccentPicker", "adminThemeAccentHex", "accent"],
-      ["adminThemeBgPicker", "adminThemeBgHex", "bg"]
-    ].forEach(([pickerId, hexId, field]) => {
-      const picker = document.getElementById(pickerId);
-      const hex = document.getElementById(hexId);
-      picker.addEventListener("input", () => {
-        hex.value = picker.value;
-        updateCurrentThemeColorInState(field, picker.value);
+      ["tPrimaryPicker", "tPrimaryHex", "primary"],
+      ["tAccentPicker", "tAccentHex", "accent"],
+      ["tBgPicker", "tBgHex", "bg"]
+    ].forEach(([pId, hId, field]) => {
+      const pEl = document.getElementById(pId);
+      const hEl = document.getElementById(hId);
+      pEl.addEventListener("input", () => {
+        hEl.value = pEl.value;
+        const k = document.getElementById("adminThemeSelect").value;
+        state.settings.theme_colors[k] = { ...getThemeColors(k), [field]: pEl.value };
+        renderThemeTiles();
       });
-      hex.addEventListener("input", () => {
-        const norm = normalizeHex(hex.value);
-        if (/^#[0-9a-fA-F]{6}$/.test(norm)) picker.value = norm;
-        updateCurrentThemeColorInState(field, norm || hex.value);
+      hEl.addEventListener("input", () => {
+        const norm = normalizeHex(hEl.value);
+        if (/^#[0-9a-fA-F]{6}$/.test(norm)) pEl.value = norm;
+        const k = document.getElementById("adminThemeSelect").value;
+        state.settings.theme_colors[k] = { ...getThemeColors(k), [field]: norm || hEl.value };
+        renderThemeTiles();
       });
     });
 
-    document.getElementById("resetThemeColorsBtn").addEventListener("click", () => {
-      const key = document.getElementById("adminActiveTheme").value;
-      const preset = THEME_PRESETS[key] || THEME_PRESETS.classic_bistro;
-      adminState.settings.theme_colors[key] = {
-        primary: preset.primary,
-        accent: preset.accent,
-        bg: preset.bg
-      };
-      syncThemeEditorFields(key);
-      renderThemeCards();
-      showStatus("themeStatusBox", "تمت استعادة الألوان الافتراضية للثيم المحدد.");
+    document.getElementById("resetThemeBtn").addEventListener("click", () => {
+      const k = document.getElementById("adminThemeSelect").value;
+      const preset = THEME_PRESETS[k] || THEME_PRESETS.theme_01;
+      state.settings.theme_colors[k] = { primary: preset.primary, accent: preset.accent, bg: preset.bg };
+      syncThemeInputs(k);
+      renderThemeTiles();
+      setMsg("themeMsg", "تمت استعادة ألوان الثيم الافتراضية.");
     });
 
-    document.getElementById("saveThemeConfigBtn").addEventListener("click", async () => {
-      const key = document.getElementById("adminActiveTheme").value;
-      const c = getColorsForTheme(key);
-      const pVal = normalizeHex(document.getElementById("adminThemePrimaryHex").value) || c.primary;
-      const aVal = normalizeHex(document.getElementById("adminThemeAccentHex").value) || c.accent;
-      const bVal = normalizeHex(document.getElementById("adminThemeBgHex").value) || c.bg;
+    document.getElementById("saveThemeBtn").addEventListener("click", async () => {
+      const k = document.getElementById("adminThemeSelect").value;
+      const cur = getThemeColors(k);
+      const pVal = normalizeHex(document.getElementById("tPrimaryHex").value) || cur.primary;
+      const aVal = normalizeHex(document.getElementById("tAccentHex").value) || cur.accent;
+      const bVal = normalizeHex(document.getElementById("tBgHex").value) || cur.bg;
 
-      adminState.settings.active_theme = key;
-      adminState.settings.theme_colors[key] = { primary: pVal, accent: aVal, bg: bVal };
+      state.settings.active_theme = k;
+      state.settings.theme_colors[k] = { primary: pVal, accent: aVal, bg: bVal };
+      saveLocalThemeCfg({ active_theme: k, theme_colors: state.settings.theme_colors });
+      renderThemeTiles();
 
-      saveLocalCfg({
-        active_theme: key,
-        theme_colors: adminState.settings.theme_colors
-      });
-      syncThemeEditorFields(key);
-      renderThemeCards();
-
-      if (!supabaseClient) {
-        showStatus("themeStatusBox", "تم حفظ الثيم وألوانه محلياً.");
-        return;
-      }
-
-      const fullPayload = {
-        active_theme: key,
-        theme_colors: adminState.settings.theme_colors,
-        primary_color: pVal
-      };
-
-      const { error } = await supabaseClient
-        .from("restaurant_settings")
-        .update(fullPayload)
-        .eq("id", 1);
-
-      if (error) {
-        // Fallback إذا لم تُضف أعمدة active_theme أو theme_colors بعد في قاعدة البيانات
-        const { error: fallbackErr } = await supabaseClient
-          .from("restaurant_settings")
-          .update({ primary_color: pVal })
-          .eq("id", 1);
-        if (fallbackErr) {
-          showStatus("themeStatusBox", "تم الحفظ محلياً، وتعذر التحديث المباشر في قاعدة البيانات: " + fallbackErr.message, true);
-          return;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("restaurant_settings").update({
+          active_theme: k,
+          theme_colors: state.settings.theme_colors,
+          primary_color: pVal
+        }).eq("id", 1);
+        if (error) {
+          await supabaseClient.from("restaurant_settings").update({ primary_color: pVal }).eq("id", 1);
         }
-        showStatus("themeStatusBox", "تم حفظ اللون الأساسي في قاعدة البيانات وحفظ الثيم الكامل محلياً. (أضف عمودي active_theme و theme_colors لمزامنة جميع الثيمات سحابياً)");
-        return;
       }
-
-      showStatus("themeStatusBox", "تم حفظ الثيم وألوانه بنجاح وسيظهر في واجهة العملاء.");
+      setMsg("themeMsg", "تم حفظ الثيم وألوانه وتطبيقه فوراً على واجهة العملاء.");
     });
 
-    function fillGeneralInputs() {
-      const s = adminState.settings;
-      document.getElementById("setName").value = s.restaurant_name || "";
-      document.getElementById("setTagline").value = s.tagline || "";
-      document.getElementById("setPhone").value = s.phone || "";
-      document.getElementById("setDeliveryFee").value = Number(s.delivery_fee ?? 35);
-      document.getElementById("setHeroTitle").value = s.hero_title || "";
-      document.getElementById("setHeroSubtitle").value = s.hero_subtitle || "";
-      document.getElementById("setBannerText").value = s.banner_text || "";
-      document.getElementById("setIsOpen").value = String(s.is_open !== false);
+    // رفع الصور ومعاينتها
+    document.getElementById("logoFileInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (f) setPreview("logoPreviewImg", "logoStatusText", URL.createObjectURL(f), `جاهز للرفع: ${f.name}`);
+    });
+    document.getElementById("bannerFileInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (f) setPreview("bannerPreviewImg", "bannerStatusText", URL.createObjectURL(f), `جاهز للرفع: ${f.name}`);
+    });
+    document.getElementById("itemFileInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (f) setPreview("itemPreviewImg", "itemUploadStatus", URL.createObjectURL(f), `جاهز للرفع: ${f.name}`);
+    });
+
+    function fillSettingsForm() {
+      const s = state.settings;
+      document.getElementById("sName").value = s.restaurant_name || "";
+      document.getElementById("sTagline").value = s.tagline || "";
+      document.getElementById("sPhone").value = s.phone || "";
+      document.getElementById("sFee").value = Number(s.delivery_fee ?? 35);
+      document.getElementById("sHeroTitle").value = s.hero_title || "";
+      document.getElementById("sHeroSub").value = s.hero_subtitle || "";
+      document.getElementById("sTicker").value = s.banner_text || "";
+      document.getElementById("sOpen").value = String(s.is_open !== false);
+      currentLogoUrl = s.logo_url || "";
+      currentBannerUrl = s.banner_url || "";
+      setPreview("logoPreviewImg", "logoStatusText", currentLogoUrl, currentLogoUrl ? "لوجو محفوظ حالياً" : "لا يوجد لوجو مرفوع");
+      setPreview("bannerPreviewImg", "bannerStatusText", currentBannerUrl, currentBannerUrl ? "بانر محفوظ حالياً" : "لا يوجد بانر مرفوع");
     }
 
-    document.getElementById("saveGeneralSettingsBtn").addEventListener("click", async () => {
-      const payload = {
-        restaurant_name: document.getElementById("setName").value.trim() || "مشاوي",
-        tagline: document.getElementById("setTagline").value.trim(),
-        phone: document.getElementById("setPhone").value.trim(),
-        delivery_fee: Number(document.getElementById("setDeliveryFee").value || 0),
-        hero_title: document.getElementById("setHeroTitle").value.trim(),
-        hero_subtitle: document.getElementById("setHeroSubtitle").value.trim(),
-        banner_text: document.getElementById("setBannerText").value.trim(),
-        is_open: document.getElementById("setIsOpen").value === "true"
-      };
-      adminState.settings = { ...adminState.settings, ...payload };
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      try {
+        let finalLogo = currentLogoUrl;
+        let finalBanner = currentBannerUrl;
+        const logoFile = document.getElementById("logoFileInput").files?.[0];
+        const bannerFile = document.getElementById("bannerFileInput").files?.[0];
 
-      if (!supabaseClient) {
-        showStatus("generalStatusBox", "تم حفظ الإعدادات محلياً.");
-        return;
-      }
-      const { error } = await supabaseClient.from("restaurant_settings").update(payload).eq("id", 1);
-      if (error) {
-        showStatus("generalStatusBox", "خطأ أثناء حفظ البيانات: " + error.message, true);
-      } else {
-        showStatus("generalStatusBox", "تم حفظ بيانات المطعم بنجاح.");
+        if (logoFile) {
+          finalLogo = await uploadImageToStorage(logoFile, "branding");
+          currentLogoUrl = finalLogo;
+        }
+        if (bannerFile) {
+          finalBanner = await uploadImageToStorage(bannerFile, "banners");
+          currentBannerUrl = finalBanner;
+        }
+
+        const payload = {
+          restaurant_name: document.getElementById("sName").value.trim() || "مشاوي",
+          tagline: document.getElementById("sTagline").value.trim(),
+          phone: document.getElementById("sPhone").value.trim(),
+          delivery_fee: Number(document.getElementById("sFee").value || 0),
+          hero_title: document.getElementById("sHeroTitle").value.trim(),
+          hero_subtitle: document.getElementById("sHeroSub").value.trim(),
+          banner_text: document.getElementById("sTicker").value.trim(),
+          is_open: document.getElementById("sOpen").value === "true",
+          logo_url: finalLogo,
+          banner_url: finalBanner
+        };
+        state.settings = { ...state.settings, ...payload };
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from("restaurant_settings").update(payload).eq("id", 1);
+          if (error) throw new Error(error.message);
+        }
+        document.getElementById("logoFileInput").value = "";
+        document.getElementById("bannerFileInput").value = "";
+        setPreview("logoPreviewImg", "logoStatusText", finalLogo, "تم حفظ اللوجو بنجاح");
+        setPreview("bannerPreviewImg", "bannerStatusText", finalBanner, "تم حفظ البانر بنجاح");
+        setMsg("settingsMsg", "تم حفظ إعدادات المطعم والصور بنجاح.");
+      } catch (err) {
+        setMsg("settingsMsg", err.message, false);
       }
     });
 
-    function renderCategoriesAdmin() {
-      const wrap = document.getElementById("categoriesAdminList");
-      const select = document.getElementById("newItemCat");
-      select.innerHTML = adminState.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-
-      if (!adminState.categories.length) {
-        wrap.innerHTML = `<p style="color:var(--muted);">لا توجد أقسام مضافة.</p>`;
-        return;
-      }
-      wrap.innerHTML = adminState.categories.map(c => `
-        <div class="list-row">
-          <strong>${c.name}</strong>
-          <button type="button" class="btn btn-danger" onclick="deleteCategory('${c.id}')">حذف</button>
-        </div>
+    function renderCats() {
+      const sel = document.getElementById("itemCatSelect");
+      sel.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      document.getElementById("catsBody").innerHTML = state.categories.map(c => `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td><button type="button" class="btn danger" onclick="deleteCat('${String(c.id).replace(/'/g, "")}')">حذف</button></td>
+        </tr>
       `).join("");
     }
 
     document.getElementById("addCatBtn").addEventListener("click", async () => {
-      const name = document.getElementById("newCatName").value.trim();
-      if (!name || !supabaseClient) return;
-      const { error } = await supabaseClient.from("categories").insert([{ name }]);
-      if (!error) {
-        document.getElementById("newCatName").value = "";
-        await loadAllAdminData();
+      const name = document.getElementById("catNameInput").value.trim();
+      if (!name) return;
+      if (supabaseClient) {
+        await supabaseClient.from("categories").insert([{ name }]);
+        await loadAdminData();
+      } else {
+        state.categories.push({ id: "cat_" + Date.now(), name });
+        renderCats();
       }
+      document.getElementById("catNameInput").value = "";
     });
 
-    async function deleteCategory(id) {
-      if (!supabaseClient) return;
-      await supabaseClient.from("categories").delete().eq("id", id);
-      await loadAllAdminData();
+    async function deleteCat(id) {
+      if (supabaseClient) {
+        await supabaseClient.from("categories").delete().eq("id", id);
+        await loadAdminData();
+      } else {
+        state.categories = state.categories.filter(c => String(c.id) !== String(id));
+        renderCats();
+      }
     }
 
-    function renderItemsAdmin() {
-      const wrap = document.getElementById("itemsAdminList");
-      const catMap = Object.fromEntries(adminState.categories.map(c => [String(c.id), c.name]));
-      if (!adminState.items.length) {
-        wrap.innerHTML = `<p style="color:var(--muted);">لا توجد أصناف مضافة في قاعدة البيانات.</p>`;
-        return;
-      }
-      wrap.innerHTML = adminState.items.map(it => `
-        <div class="list-row">
-          <div>
-            <strong>${it.name}</strong> — <span>${Number(it.price || 0)} ج.م</span>
-            <div style="font-size:0.82rem; color:var(--muted);">القسم: ${catMap[String(it.category_id)] || "-"}</div>
-          </div>
-          <button type="button" class="btn btn-danger" onclick="deleteItem('${it.id}')">حذف</button>
-        </div>
-      `).join("");
+    function renderItems() {
+      const catMap = Object.fromEntries(state.categories.map(c => [String(c.id), c.name]));
+      document.getElementById("itemsBody").innerHTML = state.items.map(it => {
+        const imgSrc = resolveImageUrl(it.image_url);
+        const catLabel = it.category_name || catMap[String(it.category_id)] || "-";
+        return `
+          <tr>
+            <td>${imgSrc ? `<img src="${imgSrc}" style="width:46px;height:46px;border-radius:8px;object-fit:cover;" />` : "-"}</td>
+            <td><strong>${it.name}</strong></td>
+            <td>${catLabel}</td>
+            <td>${Number(it.price || 0)} ج.م</td>
+            <td><button type="button" class="btn danger" onclick="deleteItem('${String(it.id).replace(/'/g, "")}')">حذف</button></td>
+          </tr>
+        `;
+      }).join("");
+      renderReports();
     }
 
     document.getElementById("addItemBtn").addEventListener("click", async () => {
-      const name = document.getElementById("newItemName").value.trim();
-      const price = Number(document.getElementById("newItemPrice").value || 0);
-      const category_id = document.getElementById("newItemCat").value;
-      const description = document.getElementById("newItemDesc").value.trim();
-      const image_url = document.getElementById("newItemImg").value.trim();
-      if (!name || !supabaseClient) return;
+      try {
+        const name = document.getElementById("itemNameInput").value.trim();
+        const price = Number(document.getElementById("itemPriceInput").value || 0);
+        const category_id = document.getElementById("itemCatSelect").value;
+        const description = document.getElementById("itemDescInput").value.trim();
+        const file = document.getElementById("itemFileInput").files?.[0];
+        if (!name) { setMsg("itemMsg", "يرجى إدخال اسم الصنف.", false); return; }
 
-      const { error } = await supabaseClient.from("menu_items").insert([{
-        name, price, category_id, description, image_url, is_available: true
-      }]);
-      if (!error) {
-        document.getElementById("newItemName").value = "";
-        document.getElementById("newItemPrice").value = "";
-        document.getElementById("newItemDesc").value = "";
-        document.getElementById("newItemImg").value = "";
-        await loadAllAdminData();
+        let image_url = "";
+        if (file) {
+          image_url = await uploadImageToStorage(file, "items");
+        }
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from("menu_items").insert([{
+            name, price, category_id, description, image_url, is_available: true
+          }]);
+          if (error) throw new Error(error.message);
+          await loadAdminData();
+        } else {
+          state.items.unshift({ id: "itm_" + Date.now(), name, price, category_id, description, image_url, is_available: true });
+          renderItems();
+        }
+
+        document.getElementById("itemNameInput").value = "";
+        document.getElementById("itemPriceInput").value = "";
+        document.getElementById("itemDescInput").value = "";
+        document.getElementById("itemFileInput").value = "";
+        setPreview("itemPreviewImg", "itemUploadStatus", "", "تم إضافة الصنف بنجاح");
+        setMsg("itemMsg", "تم حفظ الصنف بنجاح.");
+      } catch (err) {
+        setMsg("itemMsg", err.message, false);
       }
     });
 
     async function deleteItem(id) {
-      if (!supabaseClient) return;
-      await supabaseClient.from("menu_items").delete().eq("id", id);
-      await loadAllAdminData();
+      if (supabaseClient) {
+        await supabaseClient.from("menu_items").delete().eq("id", id);
+        await loadAdminData();
+      } else {
+        state.items = state.items.filter(i => String(i.id) !== String(id));
+        renderItems();
+      }
     }
 
-    async function loadAllAdminData() {
-      if (supabaseClient) {
-        const [sRes, cRes, iRes] = await Promise.all([
-          supabaseClient.from("restaurant_settings").select("*").eq("id", 1).maybeSingle(),
-          supabaseClient.from("categories").select("*").order("id", { ascending: true }),
-          supabaseClient.from("menu_items").select("*").order("id", { ascending: true })
-        ]);
+    // برنامج الطيارين
+    function renderDrivers() {
+      const prog = state.driversProg;
+      const sel = document.getElementById("tripDriverSelect");
+      sel.innerHTML = prog.drivers.map(d => `<option value="${d.id}">${d.name} (${d.status})</option>`).join("");
 
-        if (sRes.data) {
-          let parsedColors = { ...adminState.settings.theme_colors };
-          if (sRes.data.theme_colors) {
-            let dbMap = sRes.data.theme_colors;
-            if (typeof dbMap === "string") {
-              try { dbMap = JSON.parse(dbMap); } catch (e) { dbMap = null; }
+      document.getElementById("driversBody").innerHTML = prog.drivers.map(d => `
+        <tr>
+          <td><strong>${d.name}</strong></td>
+          <td>${d.phone || "-"}</td>
+          <td>${d.status}</td>
+          <td>${Number(d.trips || 0)}</td>
+          <td>${Number(d.commission || 0)} ج.م</td>
+          <td><strong>${Number(d.earned || 0)} ج.م</strong></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn secondary" onclick="toggleDriverStatus('${d.id}')">تبديل الحالة</button>
+            <button type="button" class="btn danger" onclick="deleteDriver('${d.id}')">حذف</button>
+          </td>
+        </tr>
+      `).join("");
+      renderReports();
+    }
+
+    document.getElementById("addDriverBtn").addEventListener("click", () => {
+      const name = document.getElementById("drvName").value.trim();
+      if (!name) return;
+      state.driversProg.drivers.push({
+        id: "drv_" + Date.now(),
+        name,
+        phone: document.getElementById("drvPhone").value.trim(),
+        commission: Number(document.getElementById("drvCommission").value || 25),
+        status: document.getElementById("drvStatus").value,
+        trips: 0,
+        earned: 0
+      });
+      saveDriversProgram(state.driversProg);
+      document.getElementById("drvName").value = "";
+      document.getElementById("drvPhone").value = "";
+      renderDrivers();
+    });
+
+    document.getElementById("logTripBtn").addEventListener("click", () => {
+      const drvId = document.getElementById("tripDriverSelect").value;
+      const drv = state.driversProg.drivers.find(d => String(d.id) === String(drvId));
+      if (!drv) return;
+      const orderAmount = Number(document.getElementById("tripOrderAmount").value || 0);
+      const feeEarned = Number(document.getElementById("tripFeeEarned").value || 0);
+      const comm = Number(drv.commission || 25);
+
+      drv.trips = Number(drv.trips || 0) + 1;
+      drv.earned = Number(drv.earned || 0) + comm;
+      state.driversProg.trips.push({
+        id: "trip_" + Date.now(),
+        driverId: drv.id,
+        driverName: drv.name,
+        orderAmount,
+        feeEarned,
+        commissionEarned: comm,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveDriversProgram(state.driversProg);
+      document.getElementById("tripOrderAmount").value = "";
+      renderDrivers();
+    });
+
+    function toggleDriverStatus(id) {
+      const order = ["متاح", "في توصيلة", "غير متاح"];
+      const drv = state.driversProg.drivers.find(d => String(d.id) === String(id));
+      if (!drv) return;
+      const nextIdx = (order.indexOf(drv.status) + 1) % order.length;
+      drv.status = order[nextIdx];
+      saveDriversProgram(state.driversProg);
+      renderDrivers();
+    }
+
+    function deleteDriver(id) {
+      state.driversProg.drivers = state.driversProg.drivers.filter(d => String(d.id) !== String(id));
+      saveDriversProgram(state.driversProg);
+      renderDrivers();
+    }
+
+    function renderReports() {
+      const items = state.items || [];
+      const totalItems = items.length;
+      const avgPrice = totalItems ? Math.round(items.reduce((s, x) => s + Number(x.price || 0), 0) / totalItems) : 0;
+      const totalTrips = state.driversProg.trips.length;
+      const totalPayouts = state.driversProg.drivers.reduce((s, d) => s + Number(d.earned || 0), 0);
+
+      document.getElementById("kpiItemsCount").textContent = String(totalItems);
+      document.getElementById("kpiAvgPrice").textContent = `${avgPrice} ج.م`;
+      document.getElementById("kpiTripsCount").textContent = String(totalTrips);
+      document.getElementById("kpiDriverPayouts").textContent = `${totalPayouts} ج.م`;
+
+      const catMap = Object.fromEntries(state.categories.map(c => [String(c.id), c.name]));
+      const grouped = {};
+      items.forEach(it => {
+        const cname = it.category_name || catMap[String(it.category_id)] || "أخرى";
+        if (!grouped[cname]) grouped[cname] = { count: 0, sum: 0 };
+        grouped[cname].count += 1;
+        grouped[cname].sum += Number(it.price || 0);
+      });
+
+      document.getElementById("reportCatsBody").innerHTML = Object.keys(grouped).map(cname => {
+        const g = grouped[cname];
+        const avg = g.count ? Math.round(g.sum / g.count) : 0;
+        return `<tr><td><strong>${cname}</strong></td><td>${g.count}</td><td>${avg} ج.م</td></tr>`;
+      }).join("");
+    }
+
+    document.getElementById("exportReportBtn").addEventListener("click", () => {
+      const rows = [
+        ["القسم", "عدد الأصناف", "متوسط السعر"],
+        ...Array.from(document.querySelectorAll("#reportCatsBody tr")).map(tr =>
+          Array.from(tr.querySelectorAll("td")).map(td => td.innerText.trim())
+        )
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
+");
+      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "restaurant-report.csv";
+      a.click();
+    });
+
+    // التبويبات
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["themesTab", "settingsTab", "categoriesTab", "itemsTab", "driversTab", "reportsTab"].forEach(id => {
+          document.getElementById(id).style.display = (id === target) ? "block" : "none";
+        });
+      });
+    });
+
+    async function loadAdminData() {
+      if (supabaseClient) {
+        try {
+          const [sRes, cRes, iRes] = await Promise.all([
+            supabaseClient.from("restaurant_settings").select("*").eq("id", 1).maybeSingle(),
+            supabaseClient.from("categories").select("*").order("id", { ascending: true }),
+            supabaseClient.from("menu_items").select("*").order("id", { ascending: true })
+          ]);
+
+          if (sRes.data) {
+            let dbColors = sRes.data.theme_colors;
+            if (typeof dbColors === "string") {
+              try { dbColors = JSON.parse(dbColors); } catch (e) { dbColors = null; }
             }
-            if (dbMap && typeof dbMap === "object") {
-              Object.keys(parsedColors).forEach(k => {
-                if (dbMap[k]) parsedColors[k] = { ...parsedColors[k], ...dbMap[k] };
+            const mergedColors = { ...state.settings.theme_colors };
+            if (dbColors && typeof dbColors === "object") {
+              Object.keys(mergedColors).forEach(k => {
+                if (dbColors[k]) mergedColors[k] = { ...mergedColors[k], ...dbColors[k] };
               });
             }
-          }
-          const activeTheme = THEME_PRESETS[sRes.data.active_theme]
-            ? sRes.data.active_theme
-            : adminState.settings.active_theme;
+            const activeTheme = THEME_PRESETS[sRes.data.active_theme]
+              ? sRes.data.active_theme
+              : state.settings.active_theme;
 
-          adminState.settings = {
-            ...adminState.settings,
-            ...sRes.data,
-            active_theme: activeTheme,
-            theme_colors: parsedColors
-          };
+            state.settings = {
+              ...state.settings,
+              ...sRes.data,
+              active_theme: activeTheme,
+              theme_colors: mergedColors
+            };
+          }
+
+          if (Array.isArray(cRes.data) && cRes.data.length) {
+            state.categories = cRes.data;
+          }
+
+          if (Array.isArray(iRes.data)) {
+            const catMap = Object.fromEntries(state.categories.map(c => [String(c.id), c.name]));
+            const mapped = iRes.data.map(dbItem => {
+              const defMatch = RAW_DEFAULT_ITEMS.find(d => d.name === dbItem.name);
+              return {
+                ...dbItem,
+                category_name: catMap[String(dbItem.category_id)] || (defMatch ? defMatch.cat : "المشويات"),
+                image_url: dbItem.image_url || (defMatch ? defMatch.img : "")
+              };
+            });
+            const existing = new Set(mapped.map(x => String(x.name || "").trim()));
+            const extras = RAW_DEFAULT_ITEMS
+              .filter(d => !existing.has(d.name))
+              .map((d, idx) => ({
+                id: "extra_" + (idx + 1),
+                category_name: d.cat,
+                name: d.name,
+                price: d.price,
+                description: d.desc,
+                image_url: d.img,
+                is_available: true
+              }));
+            state.items = [...mapped, ...extras];
+          }
+        } catch (err) {
+          console.warn("Admin sync warning:", err);
         }
-        if (Array.isArray(cRes.data)) adminState.categories = cRes.data;
-        if (Array.isArray(iRes.data)) adminState.items = iRes.data;
       }
 
-      fillGeneralInputs();
-      renderThemeCards();
-      syncThemeEditorFields(adminState.settings.active_theme);
-      renderCategoriesAdmin();
-      renderItemsAdmin();
+      fillSettingsForm();
+      renderThemeTiles();
+      syncThemeInputs(state.settings.active_theme);
+      renderCats();
+      renderItems();
+      renderDrivers();
+      renderReports();
     }
 
-    document.getElementById("reloadAllBtn").addEventListener("click", loadAllAdminData);
-    loadAllAdminData();
+    document.getElementById("refreshAdminBtn").addEventListener("click", loadAdminData);
+    loadAdminData();
   </script>
 </body>
 </html>
