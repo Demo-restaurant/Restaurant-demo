@@ -3,598 +3,678 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة التحكم الخلفية (Admin Backend)</title>
+  <title>لوحة إدارة المطعم — الثيمات والألوان والإعدادات</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --primary: #18181b;
+      --accent: #ea580c;
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body { background: #f5f5f4; color: #1c1917; padding: 20px; }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
-    h1 { font-size: 1.4rem; margin-bottom: 4px; }
-    .muted { color: #57534e; font-size: 0.9rem; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
-    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
-    input, textarea, select {
-      width: 100%; padding: 10px 12px; border: 1px solid #d6d3d1; border-radius: 10px; font-size: 0.95rem; background: #fff;
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 60px; }
+    header {
+      background: #18181b; color: #ffffff; padding: 16px 20px;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 4px 16px rgba(0,0,0,0.12);
     }
-    input[type="file"] { padding: 8px; background: #fafaf9; }
-    .preview-box {
-      margin-top: 8px; display: flex; align-items: center; gap: 10px; min-height: 54px; flex-wrap: wrap;
+    .header-inner {
+      max-width: 1060px; margin: 0 auto; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .preview-box img {
-      width: 72px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid #e7e5e4; display: none;
+    .header-title { font-size: 1.2rem; font-weight: 800; }
+    .header-sub { font-size: 0.85rem; color: #d4d4d8; }
+    .container { max-width: 1060px; margin: 24px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 20px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+    }
+    .panel-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
+    .panel-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.88rem; font-weight: 700; }
+    input[type="text"], input[type="number"], input[type="tel"], select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.92rem; background: #fff; color: #18181b;
+    }
+    .color-row { display: flex; align-items: center; gap: 8px; }
+    input[type="color"] {
+      width: 46px; height: 40px; border: 1px solid var(--border); border-radius: 10px;
+      padding: 2px; background: #fff; cursor: pointer; flex-shrink: 0;
     }
     .btn {
-      background: #ea580c; color: #fff; border: none; border-radius: 10px;
-      padding: 10px 18px; font-weight: 700; cursor: pointer;
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 16px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
     }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn.secondary { background: #44403c; }
-    .btn.danger { background: #b91c1c; }
-    .btn.small { padding: 6px 12px; font-size: 0.85rem; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid #d6d3d1; background: #fff; cursor: pointer; font-weight: 700; }
-    .tab-btn.active { background: #1c1917; color: #fff; border-color: #1c1917; }
-    .msg { margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-weight: 600; display: none; }
-    .msg.ok { display: block; background: #dcfce7; color: #166534; }
-    .msg.err { display: block; background: #fee2e2; color: #991b1b; }
-    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.92rem; }
-    th, td { border-bottom: 1px solid #e7e5e4; padding: 10px 8px; text-align: right; vertical-align: middle; }
-    .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; }
+    .btn:hover { filter: brightness(0.92); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline {
+      background: #fff; color: #18181b; border: 1px solid var(--border);
+    }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .theme-cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px;
+      margin-bottom: 16px;
+    }
+    .theme-option-card {
+      border: 2px solid var(--border); border-radius: 14px; padding: 12px;
+      background: #fafafa; cursor: pointer; transition: all 0.15s ease;
+    }
+    .theme-option-card.active {
+      border-color: var(--accent); background: #fff7ed; box-shadow: 0 6px 18px rgba(234,88,12,0.12);
+    }
+    .theme-option-name { font-weight: 800; font-size: 0.98rem; margin-bottom: 4px; }
+    .theme-option-meta { font-size: 0.78rem; color: var(--muted); }
+    .swatches { display: flex; gap: 6px; margin-top: 8px; }
+    .swatch { width: 20px; height: 20px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.15); }
+    .status-msg {
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: 0.88rem;
+      font-weight: 700; display: none;
+    }
+    .status-ok { background: #dcfce7; color: #15803d; display: block; }
+    .status-err { background: #fee2e2; color: #991b1b; display: block; }
+    .list-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fafafa;
+      flex-wrap: wrap;
+    }
+    .stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card row">
+  <header>
+    <div class="header-inner">
       <div>
-        <h1>لوحة التحكم الخلفية (Admin Backend)</h1>
-        <p class="muted">التحكم الكامل في بانر الهيرو الرئيسي واللوجو والأقسام والأصناف</p>
+        <div class="header-title">لوحة إدارة المطعم — التحكم الكامل بالثيمات والألوان</div>
+        <div class="header-sub">أي تغيير تحفظه هنا ينعكس على واجهة العملاء (index.html)</div>
       </div>
-      <button id="logoutBtn" class="btn secondary" style="display:none;">تسجيل الخروج</button>
-    </div>
-
-    <div id="loginCard" class="card" style="max-width:440px; margin: 24px auto;">
-      <h2 style="margin-bottom:12px;">دخول المشرف</h2>
-      <form id="loginForm">
-        <div style="margin-bottom:12px;">
-          <label>البريد الإلكتروني</label>
-          <input id="emailInput" type="email" required />
-        </div>
-        <div style="margin-bottom:14px;">
-          <label>كلمة المرور</label>
-          <input id="passwordInput" type="password" required />
-        </div>
-        <button id="loginSubmitBtn" class="btn" type="submit" style="width:100%;">دخول لوحة التحكم</button>
-      </form>
-      <div id="loginMsg" class="msg"></div>
-    </div>
-
-    <div id="dashboard" style="display:none;">
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="settingsTab">إعدادات المطعم والبانر</button>
-        <button class="tab-btn" data-tab="categoriesTab">الأقسام</button>
-        <button class="tab-btn" data-tab="itemsTab">الأصناف</button>
-      </div>
-
-      <div id="settingsTab" class="card">
-        <h2>إعدادات المطعم وبانر الهيرو</h2>
-        <div class="grid-2">
-          <div>
-            <label>اسم المطعم</label>
-            <input id="restaurantNameInput" type="text" />
-          </div>
-          <div>
-            <label>وصف مختصر</label>
-            <input id="taglineInput" type="text" />
-          </div>
-          <div>
-            <label>رقم الهاتف / واتساب</label>
-            <input id="phoneInput" type="text" />
-          </div>
-          <div>
-            <label>رسوم التوصيل (ج.م)</label>
-            <input id="deliveryFeeInput" type="number" step="1" />
-          </div>
-          <div>
-            <label>العنوان</label>
-            <input id="addressInput" type="text" />
-          </div>
-          <div>
-            <label>اللون الأساسي</label>
-            <input id="primaryColorInput" type="color" value="#18181b" />
-          </div>
-          <div>
-            <label>عنوان البانر الرئيسي</label>
-            <input id="heroTitleInput" type="text" />
-          </div>
-          <div>
-            <label>وصف البانر الرئيسي</label>
-            <input id="heroSubtitleInput" type="text" />
-          </div>
-          <div>
-            <label>رفع لوجو المطعم</label>
-            <input id="logoFileInput" type="file" accept="image/*" />
-            <div class="preview-box">
-              <img id="logoPreviewImg" alt="معاينة اللوجو" />
-              <span class="muted" id="logoStatusText">لم يتم اختيار ملف جديد</span>
-            </div>
-          </div>
-          <div>
-            <label>رفع صورة خلفية البانر الرئيسي</label>
-            <input id="bannerFileInput" type="file" accept="image/*" />
-            <div class="preview-box">
-              <img id="bannerPreviewImg" alt="معاينة البانر" />
-              <span class="muted" id="bannerStatusText">لم يتم اختيار ملف جديد</span>
-            </div>
-          </div>
-          <div style="grid-column: 1 / -1;">
-            <label>نص شريط إعلاني علوي اختياري (يظهر أعلى الهيدر عند كتابته)</label>
-            <input id="bannerTextInput" type="text" placeholder="اتركه فارغاً إذا كنت تكتفي بالبانر الرئيسي" />
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:16px;">
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-            <input id="isOpenInput" type="checkbox" style="width:auto;" />
-            المطعم مفتوح لاستقبال الطلبات
-          </label>
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-            <input id="bannerEnabledInput" type="checkbox" style="width:auto;" />
-            إظهار بانر الهيرو الرئيسي في الصفحة
-          </label>
-        </div>
-
-        <div style="margin-top:18px;">
-          <button id="saveSettingsBtn" class="btn">حفظ إعدادات المطعم والبانر</button>
-        </div>
-        <div id="settingsMsg" class="msg"></div>
-      </div>
-
-      <div id="categoriesTab" class="card" style="display:none;">
-        <h2>إدارة الأقسام</h2>
-        <div class="row" style="margin-top:12px;">
-          <input id="newCategoryName" type="text" placeholder="اسم القسم الجديد..." style="max-width:340px;" />
-          <button id="addCategoryBtn" class="btn">إضافة قسم</button>
-        </div>
-        <div id="categoriesMsg" class="msg"></div>
-        <table>
-          <thead>
-            <tr><th>الرقم</th><th>اسم القسم</th><th>إجراء</th></tr>
-          </thead>
-          <tbody id="categoriesTableBody"></tbody>
-        </table>
-      </div>
-
-      <div id="itemsTab" class="card" style="display:none;">
-        <h2>إدارة الأصناف</h2>
-        <div class="grid-2">
-          <div>
-            <label>اسم الصنف</label>
-            <input id="itemNameInput" type="text" />
-          </div>
-          <div>
-            <label>السعر (ج.م)</label>
-            <input id="itemPriceInput" type="number" step="0.5" />
-          </div>
-          <div>
-            <label>القسم</label>
-            <select id="itemCategorySelect"></select>
-          </div>
-          <div>
-            <label>رفع صورة الصنف</label>
-            <input id="itemFileInput" type="file" accept="image/*" />
-            <div class="preview-box">
-              <img id="itemPreviewImg" alt="معاينة الصنف" />
-              <span class="muted" id="itemStatusText">اختياري</span>
-            </div>
-          </div>
-          <div style="grid-column: 1 / -1;">
-            <label>الوصف</label>
-            <textarea id="itemDescInput" rows="2"></textarea>
-          </div>
-        </div>
-        <div style="margin-top:14px;">
-          <button id="addItemBtn" class="btn">إضافة صنف</button>
-        </div>
-        <div id="itemsMsg" class="msg"></div>
-        <table>
-          <thead>
-            <tr><th>الصورة</th><th>الصنف</th><th>السعر</th><th>القسم</th><th>الحالة</th><th>إجراء</th></tr>
-          </thead>
-          <tbody id="itemsTableBody"></tbody>
-        </table>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="index.html" target="_blank" class="btn btn-accent" style="text-decoration:none; display:inline-flex; align-items:center;">معاينة واجهة العملاء ↗</a>
+        <button type="button" id="reloadAllBtn" class="btn btn-outline">تحديث البيانات</button>
       </div>
     </div>
-  </div>
+  </header>
+
+  <main class="container">
+    <!-- قسم التحكم بالـ 5 ثيمات وألوان كل ثيم -->
+    <section class="panel" id="themesSection">
+      <h2 class="panel-title">1. اختيار الثيم النشط وضبط ألوان كل ثيم</h2>
+      <p class="panel-desc">اختر واحداً من 5 تصاميم مختلفة لواجهة العملاء، وعدّل ألوان الثيم المحدد بشكل مستقل ثم اضغط حفظ.</p>
+
+      <div id="themeCardsGrid" class="theme-cards"></div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="adminActiveTheme">الثيم النشط</label>
+          <select id="adminActiveTheme">
+            <option value="classic_bistro">1. كلاسيك عصري</option>
+            <option value="royal_grill">2. ملكي شرقي</option>
+            <option value="street_bazaar">3. شعبي حيوي</option>
+            <option value="cozy_lounge">4. هادئ مريح</option>
+            <option value="modern_grid">5. عصري شبكي</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="adminThemePrimaryHex">اللون الأساسي للثيم</label>
+          <div class="color-row">
+            <input type="color" id="adminThemePrimaryPicker" value="#18181b" />
+            <input type="text" id="adminThemePrimaryHex" value="#18181b" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="adminThemeAccentHex">لون التمييز والأزرار</label>
+          <div class="color-row">
+            <input type="color" id="adminThemeAccentPicker" value="#ea580c" />
+            <input type="text" id="adminThemeAccentHex" value="#ea580c" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="adminThemeBgHex">لون خلفية التطبيق للثيم</label>
+          <div class="color-row">
+            <input type="color" id="adminThemeBgPicker" value="#ffffff" />
+            <input type="text" id="adminThemeBgHex" value="#ffffff" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+        <button type="button" id="saveThemeConfigBtn" class="btn btn-accent">حفظ الثيم وألوانه في لوحة التحكم</button>
+        <button type="button" id="resetThemeColorsBtn" class="btn btn-outline">استعادة ألوان هذا الثيم الافتراضية</button>
+      </div>
+      <div id="themeStatusBox" class="status-msg"></div>
+    </section>
+
+    <!-- إعدادات المطعم الأساسية -->
+    <section class="panel">
+      <h2 class="panel-title">2. بيانات المطعم والتوصيل والبانر</h2>
+      <p class="panel-desc">إدارة اسم المطعم، الشعار، رقم واتساب استقبال الطلبات، رسوم التوصيل، وحالة الفتح.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="setName">اسم المطعم</label>
+          <input type="text" id="setName" placeholder="مشاوي" />
+        </div>
+        <div class="field">
+          <label for="setTagline">الوصف المختصر أسفل الاسم</label>
+          <input type="text" id="setTagline" placeholder="أشهى الأطباق الطازجة يومياً" />
+        </div>
+        <div class="field">
+          <label for="setPhone">رقم واتساب الطلبات (مثال: 010xxxxxxxx)</label>
+          <input type="tel" id="setPhone" placeholder="010xxxxxxxx" />
+        </div>
+        <div class="field">
+          <label for="setDeliveryFee">رسوم التوصيل (ج.م)</label>
+          <input type="number" id="setDeliveryFee" min="0" step="1" value="35" />
+        </div>
+        <div class="field">
+          <label for="setHeroTitle">عنوان البانر الرئيسي</label>
+          <input type="text" id="setHeroTitle" />
+        </div>
+        <div class="field">
+          <label for="setHeroSubtitle">نص البانر الرئيسي</label>
+          <input type="text" id="setHeroSubtitle" />
+        </div>
+        <div class="field">
+          <label for="setBannerText">شريط الإعلانات العلوي (اختياري)</label>
+          <input type="text" id="setBannerText" placeholder="مثال: توصيل سريع وعروض يومية" />
+        </div>
+        <div class="field">
+          <label for="setIsOpen">حالة المطعم</label>
+          <select id="setIsOpen">
+            <option value="true">مفتوح</option>
+            <option value="false">مغلق حالياً</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button type="button" id="saveGeneralSettingsBtn" class="btn">حفظ بيانات المطعم</button>
+      </div>
+      <div id="generalStatusBox" class="status-msg"></div>
+    </section>
+
+    <!-- إدارة الأقسام -->
+    <section class="panel">
+      <h2 class="panel-title">3. الأقسام</h2>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" id="newCatName" placeholder="اسم قسم جديد (مثال: الحلويات)" style="max-width:320px;" />
+        <button type="button" id="addCatBtn" class="btn">إضافة قسم</button>
+      </div>
+      <div id="categoriesAdminList" class="stack"></div>
+    </section>
+
+    <!-- إدارة الأصناف -->
+    <section class="panel">
+      <h2 class="panel-title">4. الأصناف</h2>
+      <div class="grid-3">
+        <div class="field">
+          <label for="newItemName">اسم الصنف</label>
+          <input type="text" id="newItemName" placeholder="مثال: طرب مشوي" />
+        </div>
+        <div class="field">
+          <label for="newItemPrice">السعر (ج.م)</label>
+          <input type="number" id="newItemPrice" min="0" step="1" placeholder="180" />
+        </div>
+        <div class="field">
+          <label for="newItemCat">القسم</label>
+          <select id="newItemCat"></select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="field">
+          <label for="newItemDesc">الوصف</label>
+          <input type="text" id="newItemDesc" placeholder="وصف مختصر للصنف" />
+        </div>
+        <div class="field">
+          <label for="newItemImg">رابط الصورة (اختياري)</label>
+          <input type="text" id="newItemImg" placeholder="https://..." />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button type="button" id="addItemBtn" class="btn">إضافة صنف</button>
+      </div>
+      <div id="itemsAdminList" class="stack"></div>
+    </section>
+  </main>
 
   <script>
     const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
-    const STORAGE_BUCKET = "restaurant-images";
+    const THEME_STORAGE_KEY = "mashawi_themes_config_v1";
 
-    let categoriesCache = [];
-    let itemsCache = [];
-    let currentLogoUrl = "";
-    let currentBannerUrl = "";
+    const THEME_PRESETS = {
+      classic_bistro: {
+        label: "كلاسيك عصري",
+        meta: "بطاقات واضحة وزوايا ناعمة",
+        primary: "#18181b",
+        accent: "#ea580c",
+        bg: "#ffffff"
+      },
+      royal_grill: {
+        label: "ملكي شرقي",
+        meta: "هيدر داكن وإطارات مزدوجة فاخرة",
+        primary: "#92400e",
+        accent: "#d97706",
+        bg: "#faf7f2"
+      },
+      street_bazaar: {
+        label: "شعبي حيوي",
+        meta: "ظلال حادة وحدود بارزة",
+        primary: "#dc2626",
+        accent: "#ea580c",
+        bg: "#fffbeb"
+      },
+      cozy_lounge: {
+        label: "هادئ مريح",
+        meta: "زوايا دائرية واسعة ومساحات هادئة",
+        primary: "#0f766e",
+        accent: "#0d9488",
+        bg: "#f4f7f5"
+      },
+      modern_grid: {
+        label: "عصري شبكي",
+        meta: "شبكة أصناف مدمجة وهيدر داكن",
+        primary: "#2563eb",
+        accent: "#ea580c",
+        bg: "#f1f5f9"
+      }
+    };
 
-    function showMessage(elId, text, isOk = true) {
-      const el = document.getElementById(elId);
-      el.textContent = text;
-      el.className = "msg " + (isOk ? "ok" : "err");
-    }
+    const supabaseClient = (SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20 && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
-    function resolveImageUrl(val) {
+    function normalizeHex(val) {
       if (!val) return "";
-      const str = String(val).trim();
-      if (!str) return "";
-      if (str.startsWith("http://") || str.startsWith("https://") || str.startsWith("data:")) {
-        return str;
-      }
-      let cleanPath = str.replace(/^\/+/, "");
-      if (cleanPath.startsWith(STORAGE_BUCKET + "/")) {
-        cleanPath = cleanPath.slice(STORAGE_BUCKET.length + 1);
-      }
-      return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${cleanPath}`;
+      let c = String(val).trim();
+      if (!c) return "";
+      if (/^[0-9a-fA-F]{3,8}$/.test(c)) c = "#" + c;
+      return c;
     }
 
-    function setPreview(imgId, statusId, src, labelText) {
-      const img = document.getElementById(imgId);
-      const txt = document.getElementById(statusId);
-      const resolved = resolveImageUrl(src);
-      if (resolved) {
-        img.src = resolved;
-        img.style.display = "block";
-      } else {
-        img.removeAttribute("src");
-        img.style.display = "none";
-      }
-      if (txt && labelText) txt.textContent = labelText;
+    function buildDefaultColorsMap() {
+      const out = {};
+      Object.keys(THEME_PRESETS).forEach(k => {
+        out[k] = {
+          primary: THEME_PRESETS[k].primary,
+          accent: THEME_PRESETS[k].accent,
+          bg: THEME_PRESETS[k].bg
+        };
+      });
+      return out;
     }
 
-    function getClient() {
-      if (!window.supabase) {
-        showMessage("loginMsg", "تعذر تحميل مكتبة Supabase. تحقق من الاتصال بالإنترنت.", false);
+    function loadLocalCfg() {
+      try {
+        const raw = localStorage.getItem(THEME_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
         return null;
       }
-      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
-    const supabaseClient = getClient();
-
-    async function uploadImageToStorage(file, folder) {
-      const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
-      const fileName = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error: upErr } = await supabaseClient.storage
-        .from(STORAGE_BUCKET)
-        .upload(fileName, file, { cacheControl: "3600", upsert: false });
-
-      if (upErr) {
-        throw new Error("فشل رفع الصورة إلى Storage (" + STORAGE_BUCKET + "): " + upErr.message);
-      }
-
-      const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(fileName);
-      return data.publicUrl;
-    }
-
-    document.getElementById("logoFileInput").addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      setPreview("logoPreviewImg", "logoStatusText", URL.createObjectURL(f), `جاهز للرفع: ${f.name}`);
-    });
-
-    document.getElementById("bannerFileInput").addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      setPreview("bannerPreviewImg", "bannerStatusText", URL.createObjectURL(f), `جاهز للرفع: ${f.name}`);
-    });
-
-    document.getElementById("itemFileInput").addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      setPreview("itemPreviewImg", "itemStatusText", URL.createObjectURL(f), `جاهز للرفع: ${f.name}`);
-    });
-
-    async function verifyAdminAndLoad() {
-      if (!supabaseClient) return;
+    function saveLocalCfg(cfg) {
       try {
-        const { data: { session }, error: sessionErr } = await supabaseClient.auth.getSession();
-        if (sessionErr) {
-          showMessage("loginMsg", "خطأ في الجلسة: " + sessionErr.message, false);
-          return;
-        }
-        if (!session || !session.user) {
-          document.getElementById("loginCard").style.display = "block";
-          document.getElementById("dashboard").style.display = "none";
-          document.getElementById("logoutBtn").style.display = "none";
-          return;
-        }
-
-        const { data: profile, error: profErr } = await supabaseClient
-          .from("profiles")
-          .select("role")
-          .eq("id", session.user.id)
-          .maybeSingle();
-
-        if (profErr) {
-          showMessage("loginMsg", "تعذر التحقق من جدول profiles: " + profErr.message, false);
-          return;
-        }
-
-        if (!profile || profile.role !== "admin") {
-          await supabaseClient.auth.signOut();
-          showMessage("loginMsg", "هذا الحساب لا يملك صلاحية أدمن (role = admin).", false);
-          document.getElementById("loginCard").style.display = "block";
-          document.getElementById("dashboard").style.display = "none";
-          return;
-        }
-
-        document.getElementById("loginCard").style.display = "none";
-        document.getElementById("dashboard").style.display = "block";
-        document.getElementById("logoutBtn").style.display = "inline-block";
-
-        await Promise.all([loadSettings(), loadCategories(), loadItems()]);
-      } catch (e) {
-        showMessage("loginMsg", "حدث خطأ غير متوقع: " + (e.message || e), false);
-      }
+        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(cfg));
+      } catch (e) {}
     }
 
-    async function loadSettings() {
-      const { data } = await supabaseClient
+    const localInit = loadLocalCfg();
+    let adminState = {
+      settings: {
+        restaurant_name: "مشاوي",
+        tagline: "أشهى الأطباق الطازجة يومياً",
+        phone: "",
+        delivery_fee: 35,
+        is_open: true,
+        hero_title: "وجبات طازجة تُحضّر خصيصاً لك",
+        hero_subtitle: "اطلب الآن واستمتع بأسرع توصيل وأقوى العروض اليومية من مطبخنا.",
+        banner_text: "",
+        active_theme: localInit?.active_theme || "classic_bistro",
+        theme_colors: (() => {
+          const base = buildDefaultColorsMap();
+          if (localInit?.theme_colors) {
+            Object.keys(base).forEach(k => {
+              if (localInit.theme_colors[k]) base[k] = { ...base[k], ...localInit.theme_colors[k] };
+            });
+          }
+          return base;
+        })()
+      },
+      categories: [],
+      items: []
+    };
+
+    function showStatus(elId, msg, isErr = false) {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.className = "status-msg " + (isErr ? "status-err" : "status-ok");
+    }
+
+    function getColorsForTheme(themeKey) {
+      const preset = THEME_PRESETS[themeKey] || THEME_PRESETS.classic_bistro;
+      const saved = adminState.settings.theme_colors?.[themeKey] || {};
+      return {
+        primary: normalizeHex(saved.primary) || preset.primary,
+        accent: normalizeHex(saved.accent) || preset.accent,
+        bg: normalizeHex(saved.bg) || preset.bg
+      };
+    }
+
+    function renderThemeCards() {
+      const activeKey = THEME_PRESETS[adminState.settings.active_theme]
+        ? adminState.settings.active_theme
+        : "classic_bistro";
+      const grid = document.getElementById("themeCardsGrid");
+
+      grid.innerHTML = Object.keys(THEME_PRESETS).map((key, idx) => {
+        const p = THEME_PRESETS[key];
+        const c = getColorsForTheme(key);
+        const isActive = key === activeKey;
+        return `
+          <div class="theme-option-card ${isActive ? "active" : ""}" data-theme-key="${key}">
+            <div class="theme-option-name">${idx + 1}. ${p.label} ${isActive ? "✓" : ""}</div>
+            <div class="theme-option-meta">${p.meta}</div>
+            <div class="swatches">
+              <span class="swatch" style="background:${c.primary};" title="اللون الأساسي"></span>
+              <span class="swatch" style="background:${c.accent};" title="لون التمييز"></span>
+              <span class="swatch" style="background:${c.bg};" title="لون الخلفية"></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".theme-option-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const key = card.dataset.themeKey;
+          adminState.settings.active_theme = key;
+          syncThemeEditorFields(key);
+          renderThemeCards();
+        });
+      });
+    }
+
+    function syncThemeEditorFields(themeKey) {
+      const key = THEME_PRESETS[themeKey] ? themeKey : "classic_bistro";
+      document.getElementById("adminActiveTheme").value = key;
+      const c = getColorsForTheme(key);
+
+      document.getElementById("adminThemePrimaryHex").value = c.primary;
+      document.getElementById("adminThemeAccentHex").value = c.accent;
+      document.getElementById("adminThemeBgHex").value = c.bg;
+
+      if (/^#[0-9a-fA-F]{6}$/.test(c.primary)) document.getElementById("adminThemePrimaryPicker").value = c.primary;
+      if (/^#[0-9a-fA-F]{6}$/.test(c.accent)) document.getElementById("adminThemeAccentPicker").value = c.accent;
+      if (/^#[0-9a-fA-F]{6}$/.test(c.bg)) document.getElementById("adminThemeBgPicker").value = c.bg;
+
+      document.documentElement.style.setProperty("--primary", c.primary);
+      document.documentElement.style.setProperty("--accent", c.accent);
+    }
+
+    function updateCurrentThemeColorInState(field, val) {
+      const key = document.getElementById("adminActiveTheme").value;
+      const current = getColorsForTheme(key);
+      const norm = normalizeHex(val) || current[field];
+      adminState.settings.theme_colors[key] = { ...current, [field]: norm };
+      if (field === "primary") document.documentElement.style.setProperty("--primary", norm);
+      if (field === "accent") document.documentElement.style.setProperty("--accent", norm);
+      renderThemeCards();
+    }
+
+    document.getElementById("adminActiveTheme").addEventListener("change", (e) => {
+      adminState.settings.active_theme = e.target.value;
+      syncThemeEditorFields(e.target.value);
+      renderThemeCards();
+    });
+
+    [
+      ["adminThemePrimaryPicker", "adminThemePrimaryHex", "primary"],
+      ["adminThemeAccentPicker", "adminThemeAccentHex", "accent"],
+      ["adminThemeBgPicker", "adminThemeBgHex", "bg"]
+    ].forEach(([pickerId, hexId, field]) => {
+      const picker = document.getElementById(pickerId);
+      const hex = document.getElementById(hexId);
+      picker.addEventListener("input", () => {
+        hex.value = picker.value;
+        updateCurrentThemeColorInState(field, picker.value);
+      });
+      hex.addEventListener("input", () => {
+        const norm = normalizeHex(hex.value);
+        if (/^#[0-9a-fA-F]{6}$/.test(norm)) picker.value = norm;
+        updateCurrentThemeColorInState(field, norm || hex.value);
+      });
+    });
+
+    document.getElementById("resetThemeColorsBtn").addEventListener("click", () => {
+      const key = document.getElementById("adminActiveTheme").value;
+      const preset = THEME_PRESETS[key] || THEME_PRESETS.classic_bistro;
+      adminState.settings.theme_colors[key] = {
+        primary: preset.primary,
+        accent: preset.accent,
+        bg: preset.bg
+      };
+      syncThemeEditorFields(key);
+      renderThemeCards();
+      showStatus("themeStatusBox", "تمت استعادة الألوان الافتراضية للثيم المحدد.");
+    });
+
+    document.getElementById("saveThemeConfigBtn").addEventListener("click", async () => {
+      const key = document.getElementById("adminActiveTheme").value;
+      const c = getColorsForTheme(key);
+      const pVal = normalizeHex(document.getElementById("adminThemePrimaryHex").value) || c.primary;
+      const aVal = normalizeHex(document.getElementById("adminThemeAccentHex").value) || c.accent;
+      const bVal = normalizeHex(document.getElementById("adminThemeBgHex").value) || c.bg;
+
+      adminState.settings.active_theme = key;
+      adminState.settings.theme_colors[key] = { primary: pVal, accent: aVal, bg: bVal };
+
+      saveLocalCfg({
+        active_theme: key,
+        theme_colors: adminState.settings.theme_colors
+      });
+      syncThemeEditorFields(key);
+      renderThemeCards();
+
+      if (!supabaseClient) {
+        showStatus("themeStatusBox", "تم حفظ الثيم وألوانه محلياً.");
+        return;
+      }
+
+      const fullPayload = {
+        active_theme: key,
+        theme_colors: adminState.settings.theme_colors,
+        primary_color: pVal
+      };
+
+      const { error } = await supabaseClient
         .from("restaurant_settings")
-        .select("*")
-        .eq("id", 1)
-        .maybeSingle();
+        .update(fullPayload)
+        .eq("id", 1);
 
-      if (!data) return;
-      document.getElementById("restaurantNameInput").value = data.restaurant_name || "";
-      document.getElementById("taglineInput").value = data.tagline || "";
-      document.getElementById("phoneInput").value = data.phone || "";
-      document.getElementById("deliveryFeeInput").value = data.delivery_fee ?? 0;
-      document.getElementById("addressInput").value = data.address || "";
-      document.getElementById("primaryColorInput").value = data.primary_color || "#18181b";
-      document.getElementById("heroTitleInput").value = data.hero_title || "وجبات طازجة تُحضّر خصيصاً لك";
-      document.getElementById("heroSubtitleInput").value = data.hero_subtitle || "اطلب الآن واستمتع بأسرع توصيل وأقوى العروض اليومية من مطبخنا.";
-      document.getElementById("bannerTextInput").value = data.banner_text || "";
-      document.getElementById("isOpenInput").checked = data.is_open !== false;
-      document.getElementById("bannerEnabledInput").checked = data.banner_enabled !== false;
+      if (error) {
+        // Fallback إذا لم تُضف أعمدة active_theme أو theme_colors بعد في قاعدة البيانات
+        const { error: fallbackErr } = await supabaseClient
+          .from("restaurant_settings")
+          .update({ primary_color: pVal })
+          .eq("id", 1);
+        if (fallbackErr) {
+          showStatus("themeStatusBox", "تم الحفظ محلياً، وتعذر التحديث المباشر في قاعدة البيانات: " + fallbackErr.message, true);
+          return;
+        }
+        showStatus("themeStatusBox", "تم حفظ اللون الأساسي في قاعدة البيانات وحفظ الثيم الكامل محلياً. (أضف عمودي active_theme و theme_colors لمزامنة جميع الثيمات سحابياً)");
+        return;
+      }
 
-      currentLogoUrl = data.logo_url || "";
-      currentBannerUrl = data.banner_url || "";
-      setPreview("logoPreviewImg", "logoStatusText", currentLogoUrl, currentLogoUrl ? "لوجو محفوظ حالياً" : "لا يوجد لوجو مرفوع");
-      setPreview("bannerPreviewImg", "bannerStatusText", currentBannerUrl, currentBannerUrl ? "خلفية بانر محفوظة حالياً" : "لا توجد صورة خلفية مرفوعة");
+      showStatus("themeStatusBox", "تم حفظ الثيم وألوانه بنجاح وسيظهر في واجهة العملاء.");
+    });
+
+    function fillGeneralInputs() {
+      const s = adminState.settings;
+      document.getElementById("setName").value = s.restaurant_name || "";
+      document.getElementById("setTagline").value = s.tagline || "";
+      document.getElementById("setPhone").value = s.phone || "";
+      document.getElementById("setDeliveryFee").value = Number(s.delivery_fee ?? 35);
+      document.getElementById("setHeroTitle").value = s.hero_title || "";
+      document.getElementById("setHeroSubtitle").value = s.hero_subtitle || "";
+      document.getElementById("setBannerText").value = s.banner_text || "";
+      document.getElementById("setIsOpen").value = String(s.is_open !== false);
     }
 
-    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
-      if (!supabaseClient) return;
-      const btn = document.getElementById("saveSettingsBtn");
-      btn.disabled = true;
-      btn.textContent = "جاري الرفع والحفظ...";
+    document.getElementById("saveGeneralSettingsBtn").addEventListener("click", async () => {
+      const payload = {
+        restaurant_name: document.getElementById("setName").value.trim() || "مشاوي",
+        tagline: document.getElementById("setTagline").value.trim(),
+        phone: document.getElementById("setPhone").value.trim(),
+        delivery_fee: Number(document.getElementById("setDeliveryFee").value || 0),
+        hero_title: document.getElementById("setHeroTitle").value.trim(),
+        hero_subtitle: document.getElementById("setHeroSubtitle").value.trim(),
+        banner_text: document.getElementById("setBannerText").value.trim(),
+        is_open: document.getElementById("setIsOpen").value === "true"
+      };
+      adminState.settings = { ...adminState.settings, ...payload };
 
-      try {
-        const logoFile = document.getElementById("logoFileInput").files?.[0];
-        const bannerFile = document.getElementById("bannerFileInput").files?.[0];
-
-        let finalLogo = currentLogoUrl;
-        let finalBanner = currentBannerUrl;
-
-        if (logoFile) {
-          finalLogo = await uploadImageToStorage(logoFile, "branding");
-          currentLogoUrl = finalLogo;
-        }
-        if (bannerFile) {
-          finalBanner = await uploadImageToStorage(bannerFile, "banners");
-          currentBannerUrl = finalBanner;
-        }
-
-        const payload = {
-          id: 1,
-          restaurant_name: document.getElementById("restaurantNameInput").value.trim(),
-          tagline: document.getElementById("taglineInput").value.trim(),
-          phone: document.getElementById("phoneInput").value.trim(),
-          delivery_fee: Number(document.getElementById("deliveryFeeInput").value || 0),
-          address: document.getElementById("addressInput").value.trim(),
-          primary_color: document.getElementById("primaryColorInput").value,
-          hero_title: document.getElementById("heroTitleInput").value.trim(),
-          hero_subtitle: document.getElementById("heroSubtitleInput").value.trim(),
-          logo_url: finalLogo,
-          banner_url: finalBanner,
-          banner_text: document.getElementById("bannerTextInput").value.trim(),
-          is_open: document.getElementById("isOpenInput").checked,
-          banner_enabled: document.getElementById("bannerEnabledInput").checked
-        };
-
-        const { error } = await supabaseClient
-          .from("restaurant_settings")
-          .upsert(payload, { onConflict: "id" });
-
-        if (error) {
-          showMessage("settingsMsg", "خطأ أثناء الحفظ: " + error.message, false);
-        } else {
-          document.getElementById("logoFileInput").value = "";
-          document.getElementById("bannerFileInput").value = "";
-          setPreview("logoPreviewImg", "logoStatusText", finalLogo, "تم حفظ اللوجو بنجاح");
-          setPreview("bannerPreviewImg", "bannerStatusText", finalBanner, "تم حفظ صورة البانر بنجاح");
-          showMessage("settingsMsg", "تم حفظ إعدادات المطعم والبانر بنجاح.", true);
-        }
-      } catch (err) {
-        showMessage("settingsMsg", err.message || "فشل حفظ الإعدادات.", false);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "حفظ إعدادات المطعم والبانر";
+      if (!supabaseClient) {
+        showStatus("generalStatusBox", "تم حفظ الإعدادات محلياً.");
+        return;
+      }
+      const { error } = await supabaseClient.from("restaurant_settings").update(payload).eq("id", 1);
+      if (error) {
+        showStatus("generalStatusBox", "خطأ أثناء حفظ البيانات: " + error.message, true);
+      } else {
+        showStatus("generalStatusBox", "تم حفظ بيانات المطعم بنجاح.");
       }
     });
 
-    async function loadCategories() {
-      const { data } = await supabaseClient.from("categories").select("*").order("id", { ascending: true });
-      categoriesCache = data || [];
-      const tbody = document.getElementById("categoriesTableBody");
-      const select = document.getElementById("itemCategorySelect");
+    function renderCategoriesAdmin() {
+      const wrap = document.getElementById("categoriesAdminList");
+      const select = document.getElementById("newItemCat");
+      select.innerHTML = adminState.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
 
-      tbody.innerHTML = categoriesCache.map(c => `
-        <tr>
-          <td>${c.id}</td>
-          <td>${c.name}</td>
-          <td><button class="btn danger small" onclick="deleteCategory('${c.id}')">حذف</button></td>
-        </tr>
-      `).join("");
-
-      select.innerHTML = `<option value="">اختر قسماً</option>` + categoriesCache.map(c => `
-        <option value="${c.id}">${c.name}</option>
+      if (!adminState.categories.length) {
+        wrap.innerHTML = `<p style="color:var(--muted);">لا توجد أقسام مضافة.</p>`;
+        return;
+      }
+      wrap.innerHTML = adminState.categories.map(c => `
+        <div class="list-row">
+          <strong>${c.name}</strong>
+          <button type="button" class="btn btn-danger" onclick="deleteCategory('${c.id}')">حذف</button>
+        </div>
       `).join("");
     }
 
-    document.getElementById("addCategoryBtn").addEventListener("click", async () => {
-      const name = document.getElementById("newCategoryName").value.trim();
-      if (!name) return;
-      const { error } = await supabaseClient.from("categories").insert({ name });
-      if (error) showMessage("categoriesMsg", error.message, false);
-      else {
-        document.getElementById("newCategoryName").value = "";
-        showMessage("categoriesMsg", "تمت إضافة القسم.", true);
-        await loadCategories();
+    document.getElementById("addCatBtn").addEventListener("click", async () => {
+      const name = document.getElementById("newCatName").value.trim();
+      if (!name || !supabaseClient) return;
+      const { error } = await supabaseClient.from("categories").insert([{ name }]);
+      if (!error) {
+        document.getElementById("newCatName").value = "";
+        await loadAllAdminData();
       }
     });
 
     async function deleteCategory(id) {
-      const { error } = await supabaseClient.from("categories").delete().eq("id", id);
-      if (error) showMessage("categoriesMsg", error.message, false);
-      else {
-        showMessage("categoriesMsg", "تم حذف القسم.", true);
-        await loadCategories();
-      }
+      if (!supabaseClient) return;
+      await supabaseClient.from("categories").delete().eq("id", id);
+      await loadAllAdminData();
     }
 
-    async function loadItems() {
-      const { data } = await supabaseClient.from("menu_items").select("*").order("id", { ascending: true });
-      itemsCache = data || [];
-      const tbody = document.getElementById("itemsTableBody");
-      const catMap = Object.fromEntries(categoriesCache.map(c => [String(c.id), c.name]));
-
-      tbody.innerHTML = itemsCache.map(item => {
-        const imgUrl = resolveImageUrl(item.image_url);
-        const avail = item.is_available !== false;
-        return `
-          <tr>
-            <td>${imgUrl ? `<img class="thumb" src="${imgUrl}" alt="${item.name}" />` : "-"}</td>
-            <td>${item.name}</td>
-            <td>${Number(item.price || 0)} ج.م</td>
-            <td>${catMap[String(item.category_id)] || "-"}</td>
-            <td>
-              <button class="btn small ${avail ? "secondary" : ""}" onclick="toggleItemAvailability('${item.id}', ${!avail})">
-                ${avail ? "متاح" : "غير متاح"}
-              </button>
-            </td>
-            <td><button class="btn danger small" onclick="deleteItem('${item.id}')">حذف</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function toggleItemAvailability(id, nextAvail) {
-      const { error } = await supabaseClient
-        .from("menu_items")
-        .update({ is_available: nextAvail })
-        .eq("id", id);
-      if (error) showMessage("itemsMsg", error.message, false);
-      else {
-        showMessage("itemsMsg", "تم تحديث حالة الصنف.", true);
-        await loadItems();
+    function renderItemsAdmin() {
+      const wrap = document.getElementById("itemsAdminList");
+      const catMap = Object.fromEntries(adminState.categories.map(c => [String(c.id), c.name]));
+      if (!adminState.items.length) {
+        wrap.innerHTML = `<p style="color:var(--muted);">لا توجد أصناف مضافة في قاعدة البيانات.</p>`;
+        return;
       }
+      wrap.innerHTML = adminState.items.map(it => `
+        <div class="list-row">
+          <div>
+            <strong>${it.name}</strong> — <span>${Number(it.price || 0)} ج.م</span>
+            <div style="font-size:0.82rem; color:var(--muted);">القسم: ${catMap[String(it.category_id)] || "-"}</div>
+          </div>
+          <button type="button" class="btn btn-danger" onclick="deleteItem('${it.id}')">حذف</button>
+        </div>
+      `).join("");
     }
 
     document.getElementById("addItemBtn").addEventListener("click", async () => {
-      const btn = document.getElementById("addItemBtn");
-      const name = document.getElementById("itemNameInput").value.trim();
-      const price = Number(document.getElementById("itemPriceInput").value || 0);
-      const category_id = document.getElementById("itemCategorySelect").value || null;
-      const description = document.getElementById("itemDescInput").value.trim();
-      const itemFile = document.getElementById("itemFileInput").files?.[0];
+      const name = document.getElementById("newItemName").value.trim();
+      const price = Number(document.getElementById("newItemPrice").value || 0);
+      const category_id = document.getElementById("newItemCat").value;
+      const description = document.getElementById("newItemDesc").value.trim();
+      const image_url = document.getElementById("newItemImg").value.trim();
+      if (!name || !supabaseClient) return;
 
-      if (!name) return;
-      btn.disabled = true;
-      btn.textContent = "جاري الرفع والإضافة...";
-
-      try {
-        let image_url = "";
-        if (itemFile) {
-          image_url = await uploadImageToStorage(itemFile, "items");
-        }
-
-        const { error } = await supabaseClient.from("menu_items").insert({
-          name, price, category_id, image_url, description, is_available: true
-        });
-
-        if (error) {
-          showMessage("itemsMsg", error.message, false);
-        } else {
-          document.getElementById("itemNameInput").value = "";
-          document.getElementById("itemPriceInput").value = "";
-          document.getElementById("itemDescInput").value = "";
-          document.getElementById("itemFileInput").value = "";
-          setPreview("itemPreviewImg", "itemStatusText", "", "اختياري");
-          showMessage("itemsMsg", "تم رفع الصورة وإضافة الصنف بنجاح.", true);
-          await loadItems();
-        }
-      } catch (err) {
-        showMessage("itemsMsg", err.message || "فشل رفع صورة الصنف.", false);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "إضافة صنف";
+      const { error } = await supabaseClient.from("menu_items").insert([{
+        name, price, category_id, description, image_url, is_available: true
+      }]);
+      if (!error) {
+        document.getElementById("newItemName").value = "";
+        document.getElementById("newItemPrice").value = "";
+        document.getElementById("newItemDesc").value = "";
+        document.getElementById("newItemImg").value = "";
+        await loadAllAdminData();
       }
     });
 
     async function deleteItem(id) {
-      const { error } = await supabaseClient.from("menu_items").delete().eq("id", id);
-      if (error) showMessage("itemsMsg", error.message, false);
-      else {
-        showMessage("itemsMsg", "تم حذف الصنف.", true);
-        await loadItems();
-      }
+      if (!supabaseClient) return;
+      await supabaseClient.from("menu_items").delete().eq("id", id);
+      await loadAllAdminData();
     }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        ["settingsTab", "categoriesTab", "itemsTab"].forEach(id => {
-          document.getElementById(id).style.display = (id === btn.dataset.tab) ? "block" : "none";
-        });
-      });
-    });
+    async function loadAllAdminData() {
+      if (supabaseClient) {
+        const [sRes, cRes, iRes] = await Promise.all([
+          supabaseClient.from("restaurant_settings").select("*").eq("id", 1).maybeSingle(),
+          supabaseClient.from("categories").select("*").order("id", { ascending: true }),
+          supabaseClient.from("menu_items").select("*").order("id", { ascending: true })
+        ]);
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const client = getClient();
-      if (!client) return;
+        if (sRes.data) {
+          let parsedColors = { ...adminState.settings.theme_colors };
+          if (sRes.data.theme_colors) {
+            let dbMap = sRes.data.theme_colors;
+            if (typeof dbMap === "string") {
+              try { dbMap = JSON.parse(dbMap); } catch (e) { dbMap = null; }
+            }
+            if (dbMap && typeof dbMap === "object") {
+              Object.keys(parsedColors).forEach(k => {
+                if (dbMap[k]) parsedColors[k] = { ...parsedColors[k], ...dbMap[k] };
+              });
+            }
+          }
+          const activeTheme = THEME_PRESETS[sRes.data.active_theme]
+            ? sRes.data.active_theme
+            : adminState.settings.active_theme;
 
-      const btn = document.getElementById("loginSubmitBtn");
-      btn.disabled = true;
-      btn.textContent = "جاري الدخول...";
-
-      try {
-        const email = document.getElementById("emailInput").value.trim();
-        const password = document.getElementById("passwordInput").value;
-        const { error } = await client.auth.signInWithPassword({ email, password });
-        if (error) {
-          showMessage("loginMsg", "فشل الدخول: " + error.message, false);
-        } else {
-          await verifyAdminAndLoad();
+          adminState.settings = {
+            ...adminState.settings,
+            ...sRes.data,
+            active_theme: activeTheme,
+            theme_colors: parsedColors
+          };
         }
-      } catch (err) {
-        showMessage("loginMsg", "خطأ أثناء الاتصال: " + (err.message || err), false);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "دخول لوحة التحكم";
+        if (Array.isArray(cRes.data)) adminState.categories = cRes.data;
+        if (Array.isArray(iRes.data)) adminState.items = iRes.data;
       }
-    });
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      if (supabaseClient) await supabaseClient.auth.signOut();
-      await verifyAdminAndLoad();
-    });
+      fillGeneralInputs();
+      renderThemeCards();
+      syncThemeEditorFields(adminState.settings.active_theme);
+      renderCategoriesAdmin();
+      renderItemsAdmin();
+    }
 
-    verifyAdminAndLoad();
+    document.getElementById("reloadAllBtn").addEventListener("click", loadAllAdminData);
+    loadAllAdminData();
   </script>
 </body>
 </html>
