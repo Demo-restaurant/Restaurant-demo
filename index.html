@@ -9,6 +9,7 @@
     :root {
       --primary: #18181b;
       --primary-dark: #09090b;
+      --accent: #ea580c;
       --bg: #ffffff;
       --card: #ffffff;
       --text: #18181b;
@@ -58,7 +59,7 @@
       background: #dcfce7; color: #15803d;
     }
     .status-pill.closed { background: #fee2e2; color: #991b1b; }
-    .container { max-width: 1040px; margin: 20px auto; padding: 0 16px 84px; }
+    .container { max-width: 1040px; margin: 20px auto; padding: 0 16px 96px; }
 
     .hero-banner {
       position: relative;
@@ -146,6 +147,63 @@
       box-shadow: 0 12px 28px rgba(0,0,0,0.22);
     }
     .empty { text-align: center; padding: 40px 16px; color: var(--muted); }
+
+    /* نافذة السلة واستكمال البيانات */
+    .cart-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    @media (min-width: 640px) {
+      .cart-backdrop { align-items: center; padding: 16px; }
+    }
+    .cart-backdrop.open { display: flex; }
+    .cart-modal {
+      background: #ffffff; color: #18181b; width: 100%; max-width: 560px;
+      max-height: 90vh; border-radius: 22px 22px 0 0; overflow-y: auto;
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    @media (min-width: 640px) {
+      .cart-modal { border-radius: 22px; }
+    }
+    .cart-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .close-btn {
+      background: #f4f4f5; color: #18181b; border: none; width: 34px; height: 34px;
+      border-radius: 999px; font-size: 1.1rem; font-weight: 800; cursor: pointer;
+    }
+    .cart-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid #f4f4f5;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fafafa; color: #18181b; font-weight: 800; cursor: pointer;
+    }
+    .form-section { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .form-label { font-size: 0.88rem; font-weight: 700; color: #18181b; display: block; margin-bottom: 4px; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.92rem; background: #fff; color: #18181b;
+    }
+    .summary-box {
+      background: #f9fafb; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-top: 14px; font-size: 0.92rem;
+    }
+    .summary-row { display: flex; justify-content: space-between; margin: 4px 0; }
+    .summary-total {
+      display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px;
+      border-top: 1px solid var(--border); font-weight: 800; font-size: 1.05rem;
+    }
+    .submit-wa-btn {
+      width: 100%; margin-top: 14px; background: var(--accent); color: #fff;
+      border: none; border-radius: 12px; padding: 13px 16px; font-weight: 800;
+      font-size: 1rem; cursor: pointer;
+    }
+    .submit-wa-btn:hover { background: #c2410c; }
+    .error-msg { color: #dc2626; font-size: 0.84rem; font-weight: 700; margin-top: 6px; display: none; }
   </style>
 </head>
 <body>
@@ -186,11 +244,75 @@
     <div id="emptyState" class="empty" style="display:none;">لا توجد أصناف مطابقة حالياً.</div>
   </main>
 
+  <!-- الشريط السفلي يفتح السلة أولاً وليس واتساب مباشرة -->
   <div id="cartBar" class="cart-bar">
     <div>
       <strong id="cartCount">0 أصناف</strong> — <span id="cartTotal">0 ج.م</span>
     </div>
-    <button class="btn" id="checkoutBtn" style="background:#ea580c;">إرسال الطلب عبر واتساب</button>
+    <button class="btn" id="openCartBtn" style="background:#ea580c;">عرض السلة وإتمام الطلب</button>
+  </div>
+
+  <!-- نافذة السلة واستكمال بيانات العميل -->
+  <div id="cartBackdrop" class="cart-backdrop" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="cart-modal">
+      <div class="cart-header">
+        <h2 id="cartModalTitle" style="font-size:1.15rem; font-weight:800;">سلة الطلبات وبيانات التوصيل</h2>
+        <button type="button" class="close-btn" id="closeCartBtn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div id="cartItemsList"></div>
+
+      <div class="form-section">
+        <div>
+          <label class="form-label" for="custName">الاسم *</label>
+          <input id="custName" class="form-input" type="text" placeholder="اكتب اسمك الكامل" />
+        </div>
+        <div>
+          <label class="form-label" for="custPhone">رقم الهاتف *</label>
+          <input id="custPhone" class="form-input" type="tel" placeholder="مثال: 010xxxxxxxx" />
+        </div>
+        <div>
+          <label class="form-label" for="custAddress">العنوان بالتفصيل *</label>
+          <input id="custAddress" class="form-input" type="text" placeholder="المنطقة، الشارع، رقم العقار أو الدور" />
+        </div>
+        <div>
+          <label class="form-label" for="orderType">نوع الاستلام</label>
+          <select id="orderType" class="form-select">
+            <option value="توصيل للمنزل">توصيل للمنزل</option>
+            <option value="استلام من الفرع">استلام من الفرع</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="paymentMethod">طريقة الدفع</label>
+          <select id="paymentMethod" class="form-select">
+            <option value="كاش عند الاستلام">كاش عند الاستلام</option>
+            <option value="إنستاباي / محفظة إلكترونية">إنستاباي / محفظة إلكترونية</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="custNotes">ملاحظات إضافية (اختياري)</label>
+          <textarea id="custNotes" class="form-textarea" rows="2" placeholder="درجة التسوية، إضافات، أو تعليمات للتوصيل"></textarea>
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span>قيمة الأصناف:</span>
+          <span id="summarySubtotal">0 ج.م</span>
+        </div>
+        <div class="summary-row">
+          <span>رسوم التوصيل:</span>
+          <span id="summaryDelivery">35 ج.م</span>
+        </div>
+        <div class="summary-total">
+          <span>الإجمالي المطلوب:</span>
+          <span id="summaryGrandTotal">0 ج.م</span>
+        </div>
+      </div>
+
+      <div id="formError" class="error-msg">يرجى إدخال الاسم ورقم الهاتف والعنوان أولاً لإرسال الطلب.</div>
+      <button type="button" class="submit-wa-btn" id="confirmOrderWaBtn">تأكيد وإرسال الطلب عبر واتساب</button>
+    </div>
   </div>
 
   <script>
@@ -392,13 +514,33 @@
       if (existing) existing.qty += 1;
       else state.cart.push({ id: found.id, name: found.name, price: Number(found.price || 0), qty: 1 });
       renderCart();
+      renderCartModal();
+    }
+
+    function updateQty(itemId, delta) {
+      const idx = state.cart.findIndex(c => String(c.id) === String(itemId));
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      renderCart();
+      renderCartModal();
+      if (!state.cart.length) {
+        closeCartModal();
+      }
+    }
+
+    function getEffectiveDeliveryFee() {
+      const orderType = document.getElementById("orderType")?.value || "توصيل للمنزل";
+      return orderType === "استلام من الفرع" ? 0 : Number(state.settings.delivery_fee ?? 35);
     }
 
     function renderCart() {
       const bar = document.getElementById("cartBar");
       const count = state.cart.reduce((sum, x) => sum + x.qty, 0);
       const subtotal = state.cart.reduce((sum, x) => sum + (x.price * x.qty), 0);
-      const fee = Number(state.settings.delivery_fee || 0);
+      const fee = Number(state.settings.delivery_fee ?? 35);
       if (!count) {
         bar.style.display = "none";
         return;
@@ -408,18 +550,87 @@
       document.getElementById("cartTotal").textContent = `الإجمالي: ${subtotal + fee} ج.م`;
     }
 
-    document.getElementById("checkoutBtn").addEventListener("click", () => {
+    function renderCartModal() {
+      const listEl = document.getElementById("cartItemsList");
+      const subtotal = state.cart.reduce((sum, x) => sum + x.price * x.qty, 0);
+      const fee = getEffectiveDeliveryFee();
+
+      if (!state.cart.length) {
+        listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding:16px 0;">السلة فارغة حالياً.</p>`;
+      } else {
+        listEl.innerHTML = state.cart.map(item => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:800;">${item.name}</div>
+              <div style="font-size:0.85rem; color:var(--muted);">${item.price} ج.م × ${item.qty} = <strong>${item.price * item.qty} ج.م</strong></div>
+            </div>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" onclick="updateQty('${String(item.id).replace(/'/g, "")}', -1)">-</button>
+              <span style="font-weight:800; min-width:20px; text-align:center;">${item.qty}</span>
+              <button type="button" class="qty-btn" onclick="updateQty('${String(item.id).replace(/'/g, "")}', 1)">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("summarySubtotal").textContent = `${subtotal} ج.م`;
+      document.getElementById("summaryDelivery").textContent = `${fee} ج.م`;
+      document.getElementById("summaryGrandTotal").textContent = `${subtotal + fee} ج.م`;
+    }
+
+    function openCartModal() {
       if (!state.cart.length) return;
+      document.getElementById("formError").style.display = "none";
+      renderCartModal();
+      document.getElementById("cartBackdrop").classList.add("open");
+    }
+
+    function closeCartModal() {
+      document.getElementById("cartBackdrop").classList.remove("open");
+    }
+
+    document.getElementById("openCartBtn").addEventListener("click", openCartModal);
+    document.getElementById("closeCartBtn").addEventListener("click", closeCartModal);
+    document.getElementById("cartBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "cartBackdrop") closeCartModal();
+    });
+    document.getElementById("orderType").addEventListener("change", renderCartModal);
+
+    document.getElementById("confirmOrderWaBtn").addEventListener("click", () => {
+      if (!state.cart.length) return;
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const orderType = document.getElementById("orderType").value;
+      const payment = document.getElementById("paymentMethod").value;
+      const notes = document.getElementById("custNotes").value.trim();
+      const errEl = document.getElementById("formError");
+
+      if (!name || !phone || !address) {
+        errEl.style.display = "block";
+        return;
+      }
+      errEl.style.display = "none";
+
       const lines = state.cart.map(x => `• ${x.name} × ${x.qty} = ${x.price * x.qty} ج.م`);
       const subtotal = state.cart.reduce((s, x) => s + x.price * x.qty, 0);
-      const fee = Number(state.settings.delivery_fee || 0);
-      const msg = [
+      const fee = getEffectiveDeliveryFee();
+      const msgLines = [
         `طلب جديد من ${state.settings.restaurant_name || "المطعم"}:`,
+        `العميل: ${name}`,
+        `الهاتف: ${phone}`,
+        `العنوان: ${address}`,
+        `نوع الطلب: ${orderType}`,
+        `طريقة الدفع: ${payment}`,
+        "--- الأصناف ---",
         ...lines,
+        `قيمة الأصناف: ${subtotal} ج.م`,
         `رسوم التوصيل: ${fee} ج.م`,
         `الإجمالي: ${subtotal + fee} ج.م`
-      ].join("\n");
+      ];
+      if (notes) msgLines.push(`ملاحظات: ${notes}`);
 
+      const msg = msgLines.join("\n");
       const phoneClean = String(state.settings.phone || "").replace(/\D/g, "");
       if (phoneClean) {
         const intlPhone = phoneClean.startsWith("0") ? "2" + phoneClean : phoneClean;
