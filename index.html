@@ -148,12 +148,11 @@
   </div>
 
   <script>
-    // ضع بيانات مشروع Supabase الخاصة بك هنا
-    const SUPABASE_URL = "YOUR_SUPABASE_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
 
-    const CACHE_KEY = "restaurant_public_cache_v1";
-    const supabaseClient = (SUPABASE_URL.startsWith("http"))
+    const CACHE_KEY = "restaurant_public_cache_v4";
+    const supabaseClient = (SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
@@ -299,8 +298,7 @@
         ...lines,
         `رسوم التوصيل: ${fee} ج.م`,
         `الإجمالي: ${subtotal + fee} ج.م`
-      ].join("
-");
+      ].join("\n");
 
       const phoneClean = String(state.settings.phone || "").replace(/\D/g, "");
       if (phoneClean) {
