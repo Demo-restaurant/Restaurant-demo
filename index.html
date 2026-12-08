@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منيو المطعم</title>
+  <title>مشاوي — منيو المطعم</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -58,9 +58,8 @@
       background: #dcfce7; color: #15803d;
     }
     .status-pill.closed { background: #fee2e2; color: #991b1b; }
-    .container { max-width: 1040px; margin: 20px auto; padding: 0 16px 76px; }
+    .container { max-width: 1040px; margin: 20px auto; padding: 0 16px 84px; }
 
-    /* البانر الرئيسي (البطاقة الداكنة الموضحة في الصورة) */
     .hero-banner {
       position: relative;
       background: linear-gradient(135deg, #2d2a28, #3a3532);
@@ -128,8 +127,11 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
+    .card-img-wrap {
+      width: 100%; height: 185px; border-radius: 14px; overflow: hidden; background: #f4f4f5;
+    }
     .card img {
-      width: 100%; height: 180px; object-fit: cover; border-radius: 14px; background: #f4f4f5; display: block;
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
     .price { font-weight: 800; color: var(--text); font-size: 1.05rem; }
     .btn {
@@ -154,13 +156,13 @@
       <div class="brand">
         <div class="brand-logo" id="brandLogo">م</div>
         <div>
-          <div class="brand-title" id="restaurantName">مطعمنا</div>
+          <div class="brand-title" id="restaurantName">مشاوي</div>
           <div class="brand-sub" id="restaurantTagline">أشهى الأطباق الطازجة يومياً</div>
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
         <span id="openStatus" class="status-pill">مفتوح</span>
-        <span id="deliveryFeeBadge" class="brand-sub">توصيل: 0 ج.م</span>
+        <span id="deliveryFeeBadge" class="brand-sub">توصيل: 35 ج.م</span>
       </div>
     </div>
   </header>
@@ -195,9 +197,29 @@
     const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
     const STORAGE_BUCKET = "restaurant-images";
-    const CACHE_KEY = "restaurant_public_cache_v6";
+    const CACHE_KEY = "restaurant_public_cache_ready_v1";
 
-    const supabaseClient = (SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20)
+    const DEFAULT_CATEGORIES = [
+      "المشويات",
+      "السلطات والمقبلات",
+      "المحاشي",
+      "الأرز والمكرونات",
+      "المشروبات"
+    ];
+
+    const RAW_DEFAULT_ITEMS = [{"cat": "المشويات", "name": "كفتة حاتي مشوية", "price": 180, "desc": "أصابع لحم بقري متبلة على الفحم مع بقدونس طازج", "img": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "كفتة ضاني مشوية", "price": 210, "desc": "كفتة لحم ضاني غنية بالتوابل الشرقية على الفحم", "img": "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "كفتة داوود باشا مشوية", "price": 195, "desc": "كفتة متبلة مشوية على الجريل مع صوص طماطم مدخن وأعشاب", "img": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "كباب مشوي على الفحم", "price": 260, "desc": "قطع لحم بقري متبلة مشوية بعناية على الفحم", "img": "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ريش ضاني مشوية", "price": 320, "desc": "ريش ضاني متبلة بالأعشاب والليمون مشوية على الفحم", "img": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "موزة ضاني مشوية", "price": 340, "desc": "موزة ضاني طرية متبلة ومشوية على نار هادئة", "img": "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "طرب مشوي", "price": 225, "desc": "كفتة ملفوفة بمنديل الضأن مشوية على الفحم", "img": "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ستيك لحم مشوي", "price": 290, "desc": "شريحة لحم بقري مشوية حسب الطلب مع صوص الفلفل أو المشروم", "img": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "سجق شرقي مشوي", "price": 165, "desc": "سجق بلدي متبل مشوي على الفحم", "img": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ممبار مشوي", "price": 175, "desc": "ممبار متبل بالخلطة الشرقية", "img": "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "نصف فرخة مشوية على الفحم", "price": 195, "desc": "متبلة بخلطة الزعتر والليمون والتوابل الخاصة", "img": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "فرخة كاملة مشوية على الفحم", "price": 370, "desc": "مناسبة للمشاركة مع تتبيلة مميزة على الفحم", "img": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "شيش طاووق مشوي", "price": 185, "desc": "مكعبات صدور دجاج متبلة بالزبادي والبابريكا مشوية على الأسياخ", "img": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "أوراك دجاج مخلاة مشوية", "price": 190, "desc": "أوراك طرية متبلة ومشوية على الفحم", "img": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "أجنحة دجاج مشوية", "price": 145, "desc": "أجنحة متبلة بصوص الباربيكيو أو الليمون والفلفل", "img": "https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "كبدة وقوانص مشوية", "price": 135, "desc": "متبلة ومشوية على الجريل بنكهة شرقية", "img": "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "حمام مشوي محشي", "price": 160, "desc": "حمام متبل ومحشي بالأرز أو الفريك ومشوي على الفحم", "img": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ميكس جريل فردي", "price": 265, "desc": "تشكيلة مختارة من الكفتة والشيش طاووق والريش أو الكباب", "img": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "ميكس جريل زوجي (لفردين)", "price": 490, "desc": "تشكيلة متنوعة من اللحوم والفراخ المشوية لفردين", "img": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "صينية مشويات عائلية (4 أفراد)", "price": 920, "desc": "تشكيلة كبيرة من الكفتة والكباب والريش والشيش ونصف فرخة", "img": "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشويات", "name": "وليمة مشويات كبرى (6 أفراد)", "price": 1350, "desc": "تشكيلة فاخرة من كافة أصناف المشويات مع المقبلات", "img": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة بلدي طازجة", "price": 35, "desc": "خيار وطماطم وفلفل وبصل وبقدونس وزيت زيتون مع ليمون", "img": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة طحينة", "price": 35, "desc": "طحينة سمسم كريمية بالثوم والكمون والخل والليمون", "img": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "بابا غنوج", "price": 45, "desc": "باذنجان مشوي على الفحم مهروس بالطحينة والليمون وزيت الزيتون", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة كول سلو", "price": 40, "desc": "كرنب وجزر مبشور مع صوص كريمي متوازن", "img": "https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة خضراء بالجرجير", "price": 40, "desc": "جرجير طازج مع بصل وطماطم شيري ودبس رمان", "img": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة زبادي بالنعناع أو الخيار", "price": 35, "desc": "زبادي طازج مع نعناع مجفف أو خيار مفروم", "img": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة فتوش", "price": 50, "desc": "خضروات مشكلة مع خبز محمص وسماق وصوص ليمون", "img": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة تبولة", "price": 50, "desc": "بقدونس مفروم ناعم مع برغل وطماطم ونعناع وزيت زيتون", "img": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة بنجر بالليمون", "price": 35, "desc": "شرائح بنجر مسلوقة متبلة بالكمون والليمون", "img": "https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سلطة مشوية", "price": 45, "desc": "طماطم وفلفل وبصل مشوي على الفحم متبل بالزيت والليمون", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "مخلل مشكل بلدي", "price": 25, "desc": "تشكيلة مخللات منزلية من اللفت والخيار والجزر والزيتون والفلفل", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "بطاطس محمرة مقرمشة", "price": 45, "desc": "أصابع بطاطس ذهبية مقرمشة", "img": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "بطاطس ودجز متبلة", "price": 55, "desc": "قطع بطاطس بالبهارات والبابريكا", "img": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "سمبوسك لحم أو جبن", "price": 65, "desc": "رقائق مقرمشة محشوة باللحم المفروم أو الجبن", "img": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "رقائق باللحم المفروم", "price": 75, "desc": "مقرمشة من الخارج وطرية من الداخل باللحم المفروم", "img": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "ورق عنب بالزيت أو دبس الرمان", "price": 70, "desc": "مقبلات ورق عنب متبلة", "img": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "باذنجان مخلل بالدقة", "price": 30, "desc": "باذنجان متبل بالثوم والفلفل والخل", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "حمص بالطحينة", "price": 45, "desc": "حمص مطحون ناعم بزيت الزيتون والكمون", "img": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=800&q=80"}, {"cat": "السلطات والمقبلات", "name": "عيش بلدي ساخن / عيش سوري", "price": 15, "desc": "خبز طازج يقدم ساخناً مع المشويات", "img": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي ورق عنب", "price": 85, "desc": "ورق عنب محشي بخلطة الأرز والطماطم والشبت والكزبرة والنعناع", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي كرنب (ملفوف)", "price": 75, "desc": "أوراق كرنب طازجة محشوة بالخلطة الشرقية الغنية", "img": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي باذنجان", "price": 80, "desc": "باذنجان محشي بالأرز والخضرة والتوابل", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي كوسة", "price": 80, "desc": "كوسة طازجة محشوة بخلطة الأرز والأعشاب", "img": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي فلفل رومي / ألوان", "price": 75, "desc": "فلفل محشي بخلطة الأرز المتبلة", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي طماطم", "price": 75, "desc": "طماطم محشوة بخلطة مميزة", "img": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "محشي بصل", "price": 75, "desc": "بصل متبل محشي بخلطة الأرز والبهارات", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "حلة محشي مشكل وسط", "price": 240, "desc": "تشكيلة متنوعة من الورق عنب والكرنب والباذنجان والكوسة والفلفل", "img": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "حلة محشي مشكل عائلية", "price": 420, "desc": "كمية كبيرة مناسبة للعائلات والعزومات", "img": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المحاشي", "name": "طاجن محشي باللحم الضاني أو الريش", "price": 290, "desc": "محشي مطهو في الفرن مع قطع لحم", "img": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز أبيض مفلفل", "price": 35, "desc": "أرز مصري أبيض مطهو بعناية", "img": "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز بالشعرية", "price": 40, "desc": "أرز مع شعرية محمرة ذهبية", "img": "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز بسمتي مبهر", "price": 55, "desc": "أرز بسمتي طويل الحبة بالبهارات والمكسرات", "img": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز بالخلطة والمكسرات", "price": 65, "desc": "أرز متبل مع زبيب ومكسرات محمصة", "img": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز صيادية متبل", "price": 45, "desc": "أرز متبل بالبصل المكرمل والتوابل الشرقية", "img": "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز معمر في الفرن", "price": 75, "desc": "أرز مطهو باللبن والقشطة والزبدة", "img": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "أرز باللحم أو الكبدة", "price": 145, "desc": "طبق أرز غني بإضافة اللحم أو الكبدة المتبلة", "img": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة بالصلصة الحمراء", "price": 55, "desc": "مكرونة بصوص الطماطم المتبل بالأعشاب", "img": "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة وايت صوص كريمي", "price": 75, "desc": "مكرونة بصوص كريمي غني", "img": "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة نجرسكو", "price": 125, "desc": "مكرونة بقطع الدجاج والمشروم والصوص الكريمي", "img": "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة بشاميل باللحم المفروم", "price": 120, "desc": "طبقات مكرونة وبشاميل مع لحم مفروم متبل", "img": "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "طاجن مكرونة باللحمة", "price": 115, "desc": "مكرونة مع لحم مفروم وصلصة غنية في الطاجن", "img": "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "طاجن مكرونة بالسجق أو الفراخ", "price": 110, "desc": "طاجن مكرونة متبل بالسجق الشرقي أو قطع الدجاج", "img": "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=800&q=80"}, {"cat": "الأرز والمكرونات", "name": "مكرونة بينك صوص", "price": 70, "desc": "مزيج متوازن من صوص الطماطم والكريمة", "img": "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "مياه معدنية صغيرة", "price": 15, "desc": "مياه نقية باردة", "img": "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "مياه معدنية كبيرة", "price": 25, "desc": "مياه نقية باردة حجم كبير", "img": "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "مشروبات غازية متنوعة", "price": 25, "desc": "كولا أو ليمون أو برتقال أو صودا", "img": "https://images.unsplash.com/photo-1581006852262-e4307cf6283a?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير برتقال فريش", "price": 45, "desc": "عصير برتقال طبيعي طازج", "img": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير ليمون بالنعناع فريش", "price": 45, "desc": "منعش بالليمون الطازج وأوراق النعناع", "img": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير مانجو فريش", "price": 55, "desc": "عصير مانجو طبيعي كثيف", "img": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير جوافة فريش", "price": 50, "desc": "عصير جوافة طازج باللبن أو ساده", "img": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "عصير فراولة فريش", "price": 50, "desc": "عصير فراولة طبيعي", "img": "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "كركديه بارد أو ساخن", "price": 35, "desc": "مشروب كركديه شرقي تقليدي", "img": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "تمر هندي بارد", "price": 35, "desc": "مشروب تمر هندي منعش", "img": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "سوبيا باردة", "price": 40, "desc": "مشروب سوبيا غني ومثلج", "img": "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "خروب بارد", "price": 35, "desc": "مشروب خروب شرقي أصيل", "img": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "شاي أحمر أو بالنعناع", "price": 25, "desc": "شاي يقدم ساخناً", "img": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "قهوة تركي", "price": 35, "desc": "قهوة تركي سادة أو محوجة أو مظبوطة", "img": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "قهوة فرنساوي أو بندق", "price": 45, "desc": "مشروب قهوة كريمي دافئ", "img": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80"}, {"cat": "المشروبات", "name": "مشروبات أعشاب وسحلب", "price": 30, "desc": "ينسون أو نعناع أو كراوية أو سحلب ساخن", "img": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80"}];
+
+    const DEFAULT_ITEMS = RAW_DEFAULT_ITEMS.map((item, idx) => ({
+      id: "default_" + (idx + 1),
+      category_name: item.cat,
+      name: item.name,
+      price: item.price,
+      description: item.desc,
+      image_url: item.img,
+      is_available: true
+    }));
+
+    const supabaseClient = (SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20 && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
@@ -215,13 +237,18 @@
       return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${cleanPath}`;
     }
 
+    function fallbackSvgByCategory(catName) {
+      const label = encodeURIComponent(catName || "صنف شهي");
+      return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%25" height="100%25" fill="%2327272a"/><text x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-family="sans-serif" font-size="32">${label}</text></svg>`;
+    }
+
     let state = {
       settings: {
-        restaurant_name: "مطعمنا",
+        restaurant_name: "مشاوي",
         tagline: "أشهى الأطباق الطازجة يومياً",
         phone: "",
         address: "",
-        delivery_fee: 0,
+        delivery_fee: 35,
         is_open: true,
         primary_color: "#18181b",
         banner_enabled: true,
@@ -231,8 +258,8 @@
         hero_subtitle: "اطلب الآن واستمتع بأسرع توصيل وأقوى العروض اليومية من مطبخنا.",
         logo_url: ""
       },
-      categories: [],
-      items: [],
+      categories: DEFAULT_CATEGORIES.map((name, i) => ({ id: "cat_" + (i + 1), name })),
+      items: DEFAULT_ITEMS,
       selectedCategory: "all",
       search: "",
       cart: []
@@ -243,22 +270,20 @@
       if (s.primary_color) {
         document.documentElement.style.setProperty("--primary", s.primary_color);
       }
-      document.title = s.restaurant_name || "منيو المطعم";
-      document.getElementById("restaurantName").textContent = s.restaurant_name || "مطعمنا";
+      document.title = (s.restaurant_name || "منيو المطعم") + " — منيو المطعم";
+      document.getElementById("restaurantName").textContent = s.restaurant_name || "مشاوي";
       document.getElementById("restaurantTagline").textContent = s.tagline || "";
       document.getElementById("heroTitle").textContent = s.hero_title || "وجبات طازجة تُحضّر خصيصاً لك";
       document.getElementById("heroSubtitle").textContent = s.hero_subtitle || "";
-      document.getElementById("deliveryFeeBadge").textContent = `توصيل: ${Number(s.delivery_fee || 0)} ج.م`;
+      document.getElementById("deliveryFeeBadge").textContent = `توصيل: ${Number(s.delivery_fee ?? 35)} ج.م`;
 
       const statusEl = document.getElementById("openStatus");
       const isOpen = s.is_open !== false;
       statusEl.textContent = isOpen ? "مفتوح" : "مغلق حالياً";
       statusEl.classList.toggle("closed", !isOpen);
 
-      /* التحكم في البانر الرئيسي (البطاقة المحددة في الصورة) */
       const heroBannerEl = document.getElementById("heroBanner");
-      const showHeroBanner = s.banner_enabled !== false;
-      heroBannerEl.style.display = showHeroBanner ? "flex" : "none";
+      heroBannerEl.style.display = (s.banner_enabled !== false) ? "flex" : "none";
 
       const heroImg = document.getElementById("heroBannerImg");
       const resolvedBanner = resolveImageUrl(s.banner_url);
@@ -270,7 +295,6 @@
         heroImg.style.display = "none";
       }
 
-      /* شريط تنبيه علوي اختياري إذا تم إدخال نص له */
       const tickerEl = document.getElementById("topTicker");
       if (s.banner_text && String(s.banner_text).trim()) {
         tickerEl.textContent = s.banner_text.trim();
@@ -282,18 +306,24 @@
       const logoEl = document.getElementById("brandLogo");
       const resolvedLogo = resolveImageUrl(s.logo_url);
       if (resolvedLogo) {
-        logoEl.innerHTML = `<img src="${resolvedLogo}" alt="logo" />`;
+        logoEl.innerHTML = `<img src="${resolvedLogo}" alt="logo" onerror="this.parentElement.textContent='م'" />`;
       } else {
         logoEl.textContent = (s.restaurant_name || "م").trim().charAt(0) || "م";
       }
+    }
+
+    function getCategoryNameForItem(item) {
+      if (item.category_name) return String(item.category_name);
+      const found = (state.categories || []).find(c => String(c.id) === String(item.category_id));
+      return found ? String(found.name) : "";
     }
 
     function renderCategories() {
       const wrap = document.getElementById("categoriesList");
       const allBtn = `<button class="cat-btn ${state.selectedCategory === "all" ? "active" : ""}" data-cat="all">الكل</button>`;
       const catsHtml = (state.categories || []).map(c => {
-        const id = String(c.id);
-        return `<button class="cat-btn ${state.selectedCategory === id ? "active" : ""}" data-cat="${id}">${c.name}</button>`;
+        const key = String(c.name || c.id);
+        return `<button class="cat-btn ${state.selectedCategory === key ? "active" : ""}" data-cat="${key}">${c.name}</button>`;
       }).join("");
       wrap.innerHTML = allBtn + catsHtml;
 
@@ -313,10 +343,14 @@
 
       const filtered = (state.items || []).filter(item => {
         if (item.is_available === false) return false;
-        const catMatch = state.selectedCategory === "all" || String(item.category_id) === state.selectedCategory;
+        const itemCatName = getCategoryNameForItem(item);
+        const catMatch = state.selectedCategory === "all" ||
+          itemCatName === state.selectedCategory ||
+          String(item.category_id) === state.selectedCategory;
         const textMatch = !q ||
           String(item.name || "").toLowerCase().includes(q) ||
-          String(item.description || "").toLowerCase().includes(q);
+          String(item.description || "").toLowerCase().includes(q) ||
+          itemCatName.toLowerCase().includes(q);
         return catMatch && textMatch;
       });
 
@@ -328,17 +362,24 @@
       empty.style.display = "none";
 
       grid.innerHTML = filtered.map(item => {
-        const imgSrc = resolveImageUrl(item.image_url);
+        const catName = getCategoryNameForItem(item);
+        const resolved = resolveImageUrl(item.image_url);
+        const defaultMatch = DEFAULT_ITEMS.find(d => d.name === item.name);
+        const imgSrc = resolved || (defaultMatch ? defaultMatch.image_url : fallbackSvgByCategory(catName));
+        const fallbackSrc = fallbackSvgByCategory(catName);
+
         return `
           <article class="card">
             <div>
-              ${imgSrc ? `<img src="${imgSrc}" alt="${item.name}" />` : ""}
+              <div class="card-img-wrap">
+                <img src="${imgSrc}" alt="${item.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSrc}';" />
+              </div>
               <h3 style="margin-top:12px; font-size:1.12rem; font-weight:800;">${item.name}</h3>
               <p style="color:var(--muted); font-size:0.9rem; margin-top:4px;">${item.description || ""}</p>
             </div>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px;">
               <span class="price">${Number(item.price || 0)} ج.م</span>
-              <button class="btn" onclick="addToCart('${item.id}')">أضف للطلب</button>
+              <button class="btn" onclick="addToCart('${String(item.id).replace(/'/g, "")}')">أضف للطلب</button>
             </div>
           </article>
         `;
@@ -394,23 +435,6 @@
       renderItems();
     });
 
-    function loadCache() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
-        if (Array.isArray(parsed.categories)) state.categories = parsed.categories;
-        if (Array.isArray(parsed.items)) state.items = parsed.items;
-        applyThemeAndSettings(state.settings);
-        renderCategories();
-        renderItems();
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
     async function syncFromSupabase() {
       if (!supabaseClient) return;
       try {
@@ -423,30 +447,36 @@
         if (settingsRes.data) {
           state.settings = { ...state.settings, ...settingsRes.data };
         }
-        if (Array.isArray(catsRes.data)) {
+
+        if (Array.isArray(catsRes.data) && catsRes.data.length > 0) {
           state.categories = catsRes.data;
         }
-        if (Array.isArray(itemsRes.data)) {
-          state.items = itemsRes.data;
+
+        if (Array.isArray(itemsRes.data) && itemsRes.data.length > 0) {
+          const catMap = Object.fromEntries((state.categories || []).map(c => [String(c.id), c.name]));
+          state.items = itemsRes.data.map(dbItem => {
+            const catName = catMap[String(dbItem.category_id)] || "";
+            const defaultMatch = DEFAULT_ITEMS.find(d => d.name === dbItem.name);
+            return {
+              ...dbItem,
+              category_name: catName,
+              image_url: dbItem.image_url || (defaultMatch ? defaultMatch.image_url : "")
+            };
+          });
         }
 
         applyThemeAndSettings(state.settings);
         renderCategories();
         renderItems();
         renderCart();
-
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
-          settings: state.settings,
-          categories: state.categories,
-          items: state.items,
-          updatedAt: Date.now()
-        }));
       } catch (err) {
         console.error("Error syncing restaurant data:", err);
       }
     }
 
-    loadCache();
+    applyThemeAndSettings(state.settings);
+    renderCategories();
+    renderItems();
     syncFromSupabase();
   </script>
 </body>
