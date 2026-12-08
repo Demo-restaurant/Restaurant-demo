@@ -204,9 +204,180 @@
     }
     .submit-wa-btn:hover { background: #c2410c; }
     .error-msg { color: #dc2626; font-size: 0.84rem; font-weight: 700; margin-top: 6px; display: none; }
+  
+    /* === 5 ثيمات بتصاميم وأشكال مختلفة حقيقية === */
+
+    /* 1. كلاسيك عصري (افتراضي نظيف ومتوازن) */
+    body[data-theme="classic_bistro"] {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --radius-card: 18px;
+      --radius-btn: 10px;
+      --radius-pill: 999px;
+      --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      --card-border-width: 1px;
+      --header-bg: #ffffff;
+      --header-text: #18181b;
+      --hero-bg: linear-gradient(135deg, #27272a, #3f3f46);
+      --hero-text: #ffffff;
+    }
+
+    /* 2. ملكي شرقي (طابع فاخر، خلفيات دافئة غنية، إطارات مزدوجة ولمسات راقية) */
+    body[data-theme="royal_grill"] {
+      --bg: #faf7f2;
+      --card: #fffdf9;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #d6c7b2;
+      --radius-card: 6px;
+      --radius-btn: 6px;
+      --radius-pill: 6px;
+      --card-shadow: 0 10px 26px rgba(28, 25, 23, 0.08);
+      --card-border-width: 2px;
+      --header-bg: #1c1917;
+      --header-text: #faf7f2;
+      --hero-bg: linear-gradient(135deg, #1c1917 0%, #292524 60%, #44403c 100%);
+      --hero-text: #fefce8;
+    }
+    body[data-theme="royal_grill"] header .brand-sub { color: #d6d3d1; }
+    body[data-theme="royal_grill"] .card {
+      outline: 3px solid rgba(180, 130, 50, 0.14);
+      outline-offset: -6px;
+    }
+    body[data-theme="royal_grill"] .hero-banner {
+      border: 2px solid color-mix(in srgb, var(--primary) 65%, #eab308);
+    }
+
+    /* 3. شعبي حيوي (حواف حادة وظلال بارزة وطاقة عالية) */
+    body[data-theme="street_bazaar"] {
+      --bg: #fffbeb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #374151;
+      --border: #111827;
+      --radius-card: 4px;
+      --radius-btn: 4px;
+      --radius-pill: 4px;
+      --card-shadow: 5px 5px 0px var(--primary);
+      --card-border-width: 2px;
+      --header-bg: #ffffff;
+      --header-text: #111827;
+      --hero-bg: linear-gradient(120deg, var(--primary) 0%, #111827 100%);
+      --hero-text: #ffffff;
+    }
+    body[data-theme="street_bazaar"] .btn {
+      box-shadow: 3px 3px 0px #111827;
+    }
+    body[data-theme="street_bazaar"] .cart-bar {
+      border: 2px solid #111827;
+      box-shadow: 6px 6px 0px #111827;
+    }
+
+    /* 4. هادئ مريح (زوايا دائرية واسعة جداً، ألوان ناعمة، بطاقات مريحة للعين) */
+    body[data-theme="cozy_lounge"] {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius-card: 28px;
+      --radius-btn: 999px;
+      --radius-pill: 999px;
+      --card-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+      --card-border-width: 1px;
+      --header-bg: rgba(255, 255, 255, 0.92);
+      --header-text: #1e293b;
+      --hero-bg: linear-gradient(135deg, #1e293b, #334155);
+      --hero-text: #f8fafc;
+    }
+    body[data-theme="cozy_lounge"] .card {
+      padding: 20px;
+    }
+    body[data-theme="cozy_lounge"] .card-img-wrap {
+      border-radius: 20px;
+    }
+
+    /* 5. عصري شبكي (تصميم شبكي عصري ببطاقات مدمجة وتنسيق حاد أنيق) */
+    body[data-theme="modern_grid"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius-card: 12px;
+      --radius-btn: 8px;
+      --radius-pill: 8px;
+      --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --card-border-width: 1px;
+      --header-bg: #0f172a;
+      --header-text: #ffffff;
+      --hero-bg: linear-gradient(135deg, #0f172a 0%, var(--primary) 140%);
+      --hero-text: #ffffff;
+    }
+    body[data-theme="modern_grid"] header .brand-sub { color: #cbd5e1; }
+    body[data-theme="modern_grid"] .grid {
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 14px;
+    }
+    body[data-theme="modern_grid"] .card-img-wrap {
+      height: 155px;
+      border-radius: 9px;
+    }
+
+    /* تطبيق متغيرات الثيم على العناصر */
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+    }
+    .hero-banner {
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      border-radius: var(--radius-card);
+    }
+    .cat-btn {
+      border-radius: var(--radius-pill);
+    }
+    .cat-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .price {
+      color: var(--primary);
+    }
+    .btn {
+      background: var(--primary);
+      border-radius: var(--radius-btn);
+      transition: filter 0.15s ease;
+    }
+    .btn:hover {
+      filter: brightness(0.9);
+    }
+    .cart-bar {
+      background: var(--primary);
+      border-radius: var(--radius-card);
+    }
+    .cart-bar .btn {
+      border-radius: var(--radius-btn);
+    }
+    .card {
+      border-width: var(--card-border-width);
+      border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow);
+    }
+    .card-img-wrap {
+      border-radius: calc(var(--radius-card) - 4px);
+    }
+    .submit-wa-btn {
+      border-radius: var(--radius-btn);
+    }
+
   </style>
 </head>
-<body>
+<body data-theme="classic_bistro">
   <div id="topTicker" class="top-ticker"></div>
 
   <header>
@@ -315,6 +486,70 @@
     </div>
   </div>
 
+  
+  <!-- زر فتح لوحة التحكم بالثيمات والألوان -->
+  <button type="button" id="openThemeStudioBtn" title="التحكم بالثيمات والألوان" style="
+    position: fixed; left: 16px; bottom: 78px; z-index: 35;
+    background: #ffffff; color: #18181b; border: 1px solid var(--border);
+    border-radius: 999px; padding: 9px 14px; font-weight: 800; font-size: 0.85rem;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.14); cursor: pointer; display: flex; align-items: center; gap: 6px;
+  ">🎨 الثيمات والألوان</button>
+
+  <!-- نافذة التحكم بالـ 5 ثيمات وألوان كل ثيم -->
+  <div id="themeStudioBackdrop" class="cart-backdrop" role="dialog" aria-modal="true" aria-labelledby="themeStudioTitle">
+    <div class="cart-modal" style="max-width: 580px;">
+      <div class="cart-header">
+        <h2 id="themeStudioTitle" style="font-size:1.12rem; font-weight:800;">التحكم بالثيمات وألوان كل ثيم</h2>
+        <button type="button" class="close-btn" id="closeThemeStudioBtn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="form-section" style="margin-top: 6px;">
+        <div>
+          <label class="form-label" for="themeSelect">اختر الثيم النشط (5 تصاميم مختلفة)</label>
+          <select id="themeSelect" class="form-select">
+            <option value="classic_bistro">1. كلاسيك عصري (بطاقات نظيفة وأزرار متوازنة)</option>
+            <option value="royal_grill">2. ملكي شرقي (هيدر داكن وإطارات مزدوجة فاخرة)</option>
+            <option value="street_bazaar">3. شعبي حيوي (ظلال حادة جريئة وطاقة عالية)</option>
+            <option value="cozy_lounge">4. هادئ مريح (زوايا دائرية واسعة ومساحات مريحة)</option>
+            <option value="modern_grid">5. عصري شبكي (شبكة مدمجة وتنسيق هندسي سريع)</option>
+          </select>
+        </div>
+
+        <div id="themeDescBox" style="background:#f9fafb; border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:0.86rem; color:var(--muted);"></div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap:10px; margin-top:4px;">
+          <div>
+            <label class="form-label" for="themePrimaryInput">اللون الأساسي للثيم</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input id="themePrimaryColorPicker" type="color" value="#18181b" style="width:44px; height:38px; border:1px solid var(--border); border-radius:8px; cursor:pointer; background:none;" />
+              <input id="themePrimaryInput" class="form-input" type="text" value="#18181b" />
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="themeAccentInput">لون التمييز والأزرار</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input id="themeAccentColorPicker" type="color" value="#ea580c" style="width:44px; height:38px; border:1px solid var(--border); border-radius:8px; cursor:pointer; background:none;" />
+              <input id="themeAccentInput" class="form-input" type="text" value="#ea580c" />
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="themeBgInput">لون خلفية التطبيق</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input id="themeBgColorPicker" type="color" value="#ffffff" style="width:44px; height:38px; border:1px solid var(--border); border-radius:8px; cursor:pointer; background:none;" />
+              <input id="themeBgInput" class="form-input" type="text" value="#ffffff" />
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="saveThemeStudioBtn" style="flex:1; padding:11px 14px;">حفظ وتطبيق الثيم وألوانه</button>
+          <button type="button" class="qty-btn" id="resetThemeStudioBtn" style="width:auto; padding:0 14px;">استعادة ألوان الثيم الافتراضية</button>
+        </div>
+        <div id="themeStudioStatus" style="font-size:0.85rem; font-weight:700; color:#15803d; display:none;"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
@@ -363,6 +598,111 @@
       return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%25" height="100%25" fill="%2327272a"/><text x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-family="sans-serif" font-size="32">${label}</text></svg>`;
     }
 
+
+    const THEME_PRESETS = {
+      classic_bistro: {
+        label: "كلاسيك عصري",
+        desc: "تصميم متوازن ببطاقات واضحة وزوايا ناعمة مناسب لمعظم المطاعم.",
+        primary: "#18181b",
+        accent: "#ea580c",
+        bg: "#ffffff"
+      },
+      royal_grill: {
+        label: "ملكي شرقي",
+        desc: "طابع شرقي فاخر بهيدر داكن وإطارات مزدوجة ودفء بصري للمشويات والأطباق الشرقية.",
+        primary: "#92400e",
+        accent: "#d97706",
+        bg: "#faf7f2"
+      },
+      street_bazaar: {
+        label: "شعبي حيوي",
+        desc: "تصميم جريء بظلال حادة وحدود بارزة يلفت الانتباه للعروض والطلبات السريعة.",
+        primary: "#dc2626",
+        accent: "#ea580c",
+        bg: "#fffbeb"
+      },
+      cozy_lounge: {
+        label: "هادئ مريح",
+        desc: "انحناءات واسعة ومساحات مريحة للعين تمنح تجربة تصفح هادئة وأنيقة.",
+        primary: "#0f766e",
+        accent: "#0d9488",
+        bg: "#f4f7f5"
+      },
+      modern_grid: {
+        label: "عصري شبكي",
+        desc: "شبكة أصناف مدمجة وسريعة التصفح مع هيدر داكن حديث لعرض عدد أكبر من الأصناف.",
+        primary: "#2563eb",
+        accent: "#ea580c",
+        bg: "#f1f5f9"
+      }
+    };
+
+    const THEME_STORAGE_KEY = "mashawi_themes_config_v1";
+
+    function loadLocalThemesConfig() {
+      try {
+        const raw = localStorage.getItem(THEME_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLocalThemesConfig(cfg) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function buildDefaultThemeColorsMap() {
+      const map = {};
+      Object.keys(THEME_PRESETS).forEach(k => {
+        map[k] = {
+          primary: THEME_PRESETS[k].primary,
+          accent: THEME_PRESETS[k].accent,
+          bg: THEME_PRESETS[k].bg
+        };
+      });
+      return map;
+    }
+
+    function normalizeHexColor(val) {
+      if (!val) return "";
+      let c = String(val).trim();
+      if (!c) return "";
+      if (/^[0-9a-fA-F]{3,8}$/.test(c)) c = "#" + c;
+      return c;
+    }
+
+    function parseThemeColorsFromSettings(s) {
+      const base = buildDefaultThemeColorsMap();
+      const local = loadLocalThemesConfig();
+      if (local?.theme_colors) {
+        Object.keys(base).forEach(k => {
+          if (local.theme_colors[k]) base[k] = { ...base[k], ...local.theme_colors[k] };
+        });
+      }
+      let dbMap = s?.theme_colors;
+      if (typeof dbMap === "string") {
+        try { dbMap = JSON.parse(dbMap); } catch (e) { dbMap = null; }
+      }
+      if (dbMap && typeof dbMap === "object") {
+        Object.keys(base).forEach(k => {
+          if (dbMap[k] && typeof dbMap[k] === "object") {
+            base[k] = { ...base[k], ...dbMap[k] };
+          }
+        });
+      }
+      return base;
+    }
+
+    function resolveActiveThemeKey(s) {
+      const raw = String(s?.active_theme || s?.theme_name || s?.theme || loadLocalThemesConfig()?.active_theme || "classic_bistro").trim();
+      return THEME_PRESETS[raw] ? raw : "classic_bistro";
+    }
+
+    const localCfg = loadLocalThemesConfig();
+
     let state = {
       settings: {
         restaurant_name: "مشاوي",
@@ -371,7 +711,11 @@
         address: "",
         delivery_fee: 35,
         is_open: true,
+        active_theme: localCfg?.active_theme || "classic_bistro",
+        theme_colors: localCfg?.theme_colors || buildDefaultThemeColorsMap(),
         primary_color: "#18181b",
+        accent_color: "#ea580c",
+        bg_color: "",
         banner_enabled: true,
         banner_text: "",
         banner_url: "",
@@ -396,14 +740,32 @@
 
     function applyThemeAndSettings(s) {
       if (!s) return;
-      const normalizedPrimary = normalizeHexColor(s.primary_color);
+      const activeTheme = resolveActiveThemeKey(s);
+      document.body.setAttribute("data-theme", activeTheme);
+
+      const allColors = parseThemeColorsFromSettings(s);
+      const currentThemeColors = allColors[activeTheme] || THEME_PRESETS[activeTheme];
+
+      const normalizedPrimary = normalizeHexColor(
+        currentThemeColors.primary || s.primary_color || THEME_PRESETS[activeTheme].primary
+      );
+      const normalizedAccent = normalizeHexColor(
+        currentThemeColors.accent || s.accent_color || THEME_PRESETS[activeTheme].accent
+      );
+      const normalizedBg = normalizeHexColor(
+        currentThemeColors.bg || s.bg_color || s.background_color || ""
+      );
+
       if (normalizedPrimary) {
         document.documentElement.style.setProperty("--primary", normalizedPrimary);
-        document.documentElement.style.setProperty("--accent", normalizedPrimary);
       }
-      const normalizedAccent = normalizeHexColor(s.accent_color);
       if (normalizedAccent) {
         document.documentElement.style.setProperty("--accent", normalizedAccent);
+      } else if (normalizedPrimary) {
+        document.documentElement.style.setProperty("--accent", normalizedPrimary);
+      }
+      if (normalizedBg) {
+        document.documentElement.style.setProperty("--bg", normalizedBg);
       }
       document.title = (s.restaurant_name || "منيو المطعم") + " — منيو المطعم";
       document.getElementById("restaurantName").textContent = s.restaurant_name || "مشاوي";
@@ -699,7 +1061,133 @@
 
         state.items = [...mappedDbItems, ...extraDefaultItems];
 
+    
+    function syncStudioInputsToTheme(themeKey) {
+      const key = THEME_PRESETS[themeKey] ? themeKey : "classic_bistro";
+      const allColors = parseThemeColorsFromSettings(state.settings);
+      const c = allColors[key] || THEME_PRESETS[key];
+      const pHex = normalizeHexColor(c.primary) || "#18181b";
+      const aHex = normalizeHexColor(c.accent) || "#ea580c";
+      const bHex = normalizeHexColor(c.bg) || "#ffffff";
+
+      document.getElementById("themeSelect").value = key;
+      document.getElementById("themeDescBox").textContent = THEME_PRESETS[key].desc;
+      document.getElementById("themePrimaryInput").value = pHex;
+      document.getElementById("themeAccentInput").value = aHex;
+      document.getElementById("themeBgInput").value = bHex;
+
+      if (/^#[0-9a-fA-F]{6}$/.test(pHex)) document.getElementById("themePrimaryColorPicker").value = pHex;
+      if (/^#[0-9a-fA-F]{6}$/.test(aHex)) document.getElementById("themeAccentColorPicker").value = aHex;
+      if (/^#[0-9a-fA-F]{6}$/.test(bHex)) document.getElementById("themeBgColorPicker").value = bHex;
+    }
+
+    function openThemeStudio() {
+      const currentKey = resolveActiveThemeKey(state.settings);
+      document.getElementById("themeStudioStatus").style.display = "none";
+      syncStudioInputsToTheme(currentKey);
+      document.getElementById("themeStudioBackdrop").classList.add("open");
+    }
+
+    function closeThemeStudio() {
+      document.getElementById("themeStudioBackdrop").classList.remove("open");
+    }
+
+    document.getElementById("openThemeStudioBtn").addEventListener("click", openThemeStudio);
+    document.getElementById("closeThemeStudioBtn").addEventListener("click", closeThemeStudio);
+    document.getElementById("themeStudioBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "themeStudioBackdrop") closeThemeStudio();
+    });
+
+    document.getElementById("themeSelect").addEventListener("change", (e) => {
+      const selected = e.target.value;
+      syncStudioInputsToTheme(selected);
+      state.settings.active_theme = selected;
+      applyThemeAndSettings(state.settings);
+    });
+
+    [["themePrimaryColorPicker", "themePrimaryInput", "primary"],
+     ["themeAccentColorPicker", "themeAccentInput", "accent"],
+     ["themeBgColorPicker", "themeBgInput", "bg"]].forEach(([pickerId, inputId, field]) => {
+      const picker = document.getElementById(pickerId);
+      const input = document.getElementById(inputId);
+      picker.addEventListener("input", () => {
+        input.value = picker.value;
+        const tKey = document.getElementById("themeSelect").value;
+        const map = parseThemeColorsFromSettings(state.settings);
+        map[tKey] = { ...(map[tKey] || {}), [field]: picker.value };
+        state.settings.theme_colors = map;
         applyThemeAndSettings(state.settings);
+      });
+      input.addEventListener("input", () => {
+        const norm = normalizeHexColor(input.value);
+        if (/^#[0-9a-fA-F]{6}$/.test(norm)) picker.value = norm;
+        const tKey = document.getElementById("themeSelect").value;
+        const map = parseThemeColorsFromSettings(state.settings);
+        map[tKey] = { ...(map[tKey] || {}), [field]: norm || input.value };
+        state.settings.theme_colors = map;
+        applyThemeAndSettings(state.settings);
+      });
+    });
+
+    document.getElementById("resetThemeStudioBtn").addEventListener("click", () => {
+      const tKey = document.getElementById("themeSelect").value;
+      const preset = THEME_PRESETS[tKey] || THEME_PRESETS.classic_bistro;
+      const map = parseThemeColorsFromSettings(state.settings);
+      map[tKey] = { primary: preset.primary, accent: preset.accent, bg: preset.bg };
+      state.settings.theme_colors = map;
+      syncStudioInputsToTheme(tKey);
+      applyThemeAndSettings(state.settings);
+    });
+
+    document.getElementById("saveThemeStudioBtn").addEventListener("click", async () => {
+      const tKey = document.getElementById("themeSelect").value;
+      const pVal = normalizeHexColor(document.getElementById("themePrimaryInput").value) || THEME_PRESETS[tKey].primary;
+      const aVal = normalizeHexColor(document.getElementById("themeAccentInput").value) || THEME_PRESETS[tKey].accent;
+      const bVal = normalizeHexColor(document.getElementById("themeBgInput").value) || THEME_PRESETS[tKey].bg;
+
+      const map = parseThemeColorsFromSettings(state.settings);
+      map[tKey] = { primary: pVal, accent: aVal, bg: bVal };
+
+      state.settings.active_theme = tKey;
+      state.settings.theme_colors = map;
+      state.settings.primary_color = pVal;
+      state.settings.accent_color = aVal;
+      state.settings.bg_color = bVal;
+
+      saveLocalThemesConfig({ active_theme: tKey, theme_colors: map });
+      applyThemeAndSettings(state.settings);
+
+      const statusEl = document.getElementById("themeStudioStatus");
+      statusEl.style.display = "block";
+      statusEl.style.color = "#15803d";
+      statusEl.textContent = "تم حفظ وتطبيق الثيم وألوانه بنجاح.";
+
+      if (supabaseClient) {
+        try {
+          const payload = {
+            primary_color: pVal,
+            accent_color: aVal,
+            active_theme: tKey,
+            theme_colors: map
+          };
+          const { error } = await supabaseClient.from("restaurant_settings").update(payload).eq("id", 1);
+          if (error) {
+            await supabaseClient.from("restaurant_settings").update({ primary_color: pVal }).eq("id", 1);
+          }
+        } catch (err) {
+          console.warn("Settings sync note:", err);
+        }
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncFromSupabase();
+    });
+    window.addEventListener("focus", () => {
+      syncFromSupabase();
+    });
+
+    applyThemeAndSettings(state.settings);
         renderCategories();
         renderItems();
         renderCart();
