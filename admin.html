@@ -22,6 +22,7 @@
       background: #ea580c; color: #fff; border: none; border-radius: 10px;
       padding: 10px 18px; font-weight: 700; cursor: pointer;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn.secondary { background: #44403c; }
     .btn.danger { background: #b91c1c; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -44,7 +45,6 @@
       <button id="logoutBtn" class="btn secondary" style="display:none;">تسجيل الخروج</button>
     </div>
 
-    <!-- شاشة تسجيل الدخول -->
     <div id="loginCard" class="card" style="max-width:440px; margin: 24px auto;">
       <h2 style="margin-bottom:12px;">دخول المشرف</h2>
       <form id="loginForm">
@@ -56,12 +56,11 @@
           <label>كلمة المرور</label>
           <input id="passwordInput" type="password" required />
         </div>
-        <button class="btn" type="submit" style="width:100%;">دخول لوحة التحكم</button>
+        <button id="loginSubmitBtn" class="btn" type="submit" style="width:100%;">دخول لوحة التحكم</button>
       </form>
       <div id="loginMsg" class="msg"></div>
     </div>
 
-    <!-- لوحة الإدارة بعد التحقق -->
     <div id="dashboard" style="display:none;">
       <div class="tabs">
         <button class="tab-btn active" data-tab="settingsTab">إعدادات المطعم</button>
@@ -69,7 +68,6 @@
         <button class="tab-btn" data-tab="itemsTab">الأصناف</button>
       </div>
 
-      <!-- تبويب إعدادات المطعم -->
       <div id="settingsTab" class="card">
         <h2>إعدادات المطعم والواجهة</h2>
         <div class="grid-2">
@@ -132,7 +130,6 @@
         <div id="settingsMsg" class="msg"></div>
       </div>
 
-      <!-- تبويب الأقسام -->
       <div id="categoriesTab" class="card" style="display:none;">
         <h2>إدارة الأقسام</h2>
         <div class="row" style="margin-top:12px;">
@@ -148,7 +145,6 @@
         </table>
       </div>
 
-      <!-- تبويب الأصناف -->
       <div id="itemsTab" class="card" style="display:none;">
         <h2>إدارة الأصناف</h2>
         <div class="grid-2">
@@ -188,10 +184,8 @@
   </div>
 
   <script>
-    // ضع بيانات مشروع Supabase الخاصة بك هنا
-    const SUPABASE_URL = "YOUR_SUPABASE_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
 
     let categoriesCache = [];
 
@@ -201,34 +195,62 @@
       el.className = "msg " + (isOk ? "ok" : "err");
     }
 
+    function getClient() {
+      if (!window.supabase) {
+        showMessage("loginMsg", "تعذر تحميل مكتبة Supabase. تحقق من الاتصال بالإنترنت.", false);
+        return null;
+      }
+      if (!SUPABASE_URL.startsWith("https://") || !SUPABASE_ANON_KEY) {
+        showMessage("loginMsg", "بيانات اتصال Supabase غير مكتملة.", false);
+        return null;
+      }
+      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    const supabaseClient = getClient();
+
     async function verifyAdminAndLoad() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session || !session.user) {
-        document.getElementById("loginCard").style.display = "block";
-        document.getElementById("dashboard").style.display = "none";
-        document.getElementById("logoutBtn").style.display = "none";
-        return;
+      if (!supabaseClient) return;
+      try {
+        const { data: { session }, error: sessionErr } = await supabaseClient.auth.getSession();
+        if (sessionErr) {
+          showMessage("loginMsg", "خطأ في الجلسة: " + sessionErr.message, false);
+          return;
+        }
+        if (!session || !session.user) {
+          document.getElementById("loginCard").style.display = "block";
+          document.getElementById("dashboard").style.display = "none";
+          document.getElementById("logoutBtn").style.display = "none";
+          return;
+        }
+
+        const { data: profile, error: profErr } = await supabaseClient
+          .from("profiles")
+          .select("role")
+          .eq("id", session.user.id)
+          .maybeSingle();
+
+        if (profErr) {
+          showMessage("loginMsg", "تعذر التحقق من جدول profiles: " + profErr.message, false);
+          return;
+        }
+
+        if (!profile || profile.role !== "admin") {
+          await supabaseClient.auth.signOut();
+          showMessage("loginMsg", "هذا الحساب لا يملك صلاحية أدمن (role = admin).", false);
+          document.getElementById("loginCard").style.display = "block";
+          document.getElementById("dashboard").style.display = "none";
+          return;
+        }
+
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("logoutBtn").style.display = "inline-block";
+
+        await Promise.all([loadSettings(), loadCategories(), loadItems()]);
+      } catch (e) {
+        showMessage("loginMsg", "حدث خطأ غير متوقع: " + (e.message || e), false);
       }
-
-      const { data: profile, error } = await supabaseClient
-        .from("profiles")
-        .select("role")
-        .eq("id", session.user.id)
-        .maybeSingle();
-
-      if (error || !profile || profile.role !== "admin") {
-        await supabaseClient.auth.signOut();
-        showMessage("loginMsg", "هذا الحساب لا يملك صلاحية أدمن.", false);
-        document.getElementById("loginCard").style.display = "block";
-        document.getElementById("dashboard").style.display = "none";
-        return;
-      }
-
-      document.getElementById("loginCard").style.display = "none";
-      document.getElementById("dashboard").style.display = "block";
-      document.getElementById("logoutBtn").style.display = "inline-block";
-
-      await Promise.all([loadSettings(), loadCategories(), loadItems()]);
     }
 
     async function loadSettings() {
@@ -254,6 +276,7 @@
     }
 
     document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      if (!supabaseClient) return;
       const payload = {
         id: 1,
         restaurant_name: document.getElementById("restaurantNameInput").value.trim(),
@@ -378,15 +401,32 @@
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("emailInput").value.trim();
-      const password = document.getElementById("passwordInput").value;
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) showMessage("loginMsg", "بيانات الدخول غير صحيحة.", false);
-      else await verifyAdminAndLoad();
+      const client = getClient();
+      if (!client) return;
+
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الدخول...";
+
+      try {
+        const email = document.getElementById("emailInput").value.trim();
+        const password = document.getElementById("passwordInput").value;
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        if (error) {
+          showMessage("loginMsg", "فشل الدخول: " + error.message, false);
+        } else {
+          await verifyAdminAndLoad();
+        }
+      } catch (err) {
+        showMessage("loginMsg", "خطأ أثناء الاتصال: " + (err.message || err), false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "دخول لوحة التحكم";
+      }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await supabaseClient.auth.signOut();
+      if (supabaseClient) await supabaseClient.auth.signOut();
       await verifyAdminAndLoad();
     });
 
