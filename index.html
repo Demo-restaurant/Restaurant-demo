@@ -7,35 +7,35 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #ea580c;
-      --primary-dark: #c2410c;
-      --bg: #fffaf5;
+      --primary: #18181b;
+      --primary-dark: #09090b;
+      --bg: #ffffff;
       --card: #ffffff;
-      --text: #1c1917;
-      --muted: #57534e;
-      --border: #e7e5e4;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; }
-    .top-banner {
-      background: var(--primary);
-      color: #fff;
+    .top-ticker {
+      background: #111111;
+      color: #ffffff;
       text-align: center;
       padding: 10px 16px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       display: none;
     }
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
+      padding: 14px 20px;
       position: sticky;
       top: 0;
       z-index: 20;
     }
     .header-inner {
-      max-width: 1100px;
+      max-width: 1040px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -45,61 +45,101 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-logo {
-      width: 48px; height: 48px; border-radius: 12px;
-      background: var(--primary); color: #fff;
+      width: 52px; height: 52px; border-radius: 999px;
+      background: #f4f4f5; color: #18181b; border: 1px solid var(--border);
       display: grid; place-items: center; font-weight: 800; font-size: 1.2rem;
-      overflow: hidden;
+      overflow: hidden; flex-shrink: 0;
     }
-    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-title { font-size: 1.25rem; font-weight: 800; }
     .brand-sub { font-size: 0.85rem; color: var(--muted); }
     .status-pill {
       padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-      background: #dcfce7; color: #166534;
+      background: #dcfce7; color: #15803d;
     }
     .status-pill.closed { background: #fee2e2; color: #991b1b; }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px 60px; }
-    .hero {
-      background: linear-gradient(135deg, #292524, #44403c);
-      color: #fff;
-      border-radius: 18px;
-      padding: 28px 24px;
-      margin-bottom: 24px;
+    .container { max-width: 1040px; margin: 20px auto; padding: 0 16px 76px; }
+
+    /* البانر الرئيسي (البطاقة الداكنة الموضحة في الصورة) */
+    .hero-banner {
+      position: relative;
+      background: linear-gradient(135deg, #2d2a28, #3a3532);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 36px 28px;
+      margin-bottom: 22px;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     }
-    .hero h1 { font-size: 1.7rem; margin-bottom: 8px; }
-    .hero p { color: #e7e5e4; max-width: 680px; }
+    .hero-banner-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.34;
+      display: none;
+      z-index: 0;
+    }
+    .hero-banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(24,24,27,0.78) 0%, rgba(24,24,27,0.45) 100%);
+      z-index: 0;
+    }
+    .hero-banner-content {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+    }
+    .hero-banner h1 {
+      font-size: 1.85rem;
+      line-height: 1.35;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .hero-banner p {
+      color: #e4e4e7;
+      font-size: 1.02rem;
+      line-height: 1.65;
+    }
+
     .toolbar {
-      display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; justify-content: space-between;
+      display: flex; gap: 12px; flex-direction: column; margin-bottom: 22px;
     }
-    .categories { display: flex; gap: 8px; flex-wrap: wrap; }
+    .categories { display: flex; gap: 10px; flex-wrap: wrap; }
     .cat-btn {
       border: 1px solid var(--border); background: var(--card); color: var(--text);
-      padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 600;
+      padding: 9px 18px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 0.92rem;
     }
-    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cat-btn.active { background: #18181b; color: #fff; border-color: #18181b; }
     .search-input {
-      padding: 9px 14px; border: 1px solid var(--border); border-radius: 10px;
-      min-width: 220px; background: var(--card);
+      padding: 11px 16px; border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; background: var(--card); font-size: 0.95rem;
     }
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px;
     }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
     .card img {
-      width: 100%; height: 160px; object-fit: cover; border-radius: 12px; background: #f5f5f4;
+      width: 100%; height: 180px; object-fit: cover; border-radius: 14px; background: #f4f4f5; display: block;
     }
-    .price { font-weight: 800; color: var(--primary-dark); font-size: 1.05rem; }
+    .price { font-weight: 800; color: var(--text); font-size: 1.05rem; }
     .btn {
-      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      background: #18181b; color: #fff; border: none; border-radius: 10px;
       padding: 9px 14px; font-weight: 700; cursor: pointer;
     }
-    .btn:hover { background: var(--primary-dark); }
+    .btn:hover { background: #27272a; }
     .cart-bar {
       position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 680px; margin: 0 auto;
-      background: #1c1917; color: #fff; padding: 14px 18px; border-radius: 16px;
+      background: #18181b; color: #fff; padding: 14px 18px; border-radius: 16px;
       display: none; align-items: center; justify-content: space-between; gap: 12px; z-index: 30;
       box-shadow: 0 12px 28px rgba(0,0,0,0.22);
     }
@@ -107,7 +147,7 @@
   </style>
 </head>
 <body>
-  <div id="topBanner" class="top-banner"></div>
+  <div id="topTicker" class="top-ticker"></div>
 
   <header>
     <div class="header-inner">
@@ -126,9 +166,13 @@
   </header>
 
   <main class="container">
-    <section class="hero">
-      <h1 id="heroTitle">أهلاً بك في قائمتنا</h1>
-      <p id="heroSubtitle">اختر أصنافك المفضلة وسيتم تجهيز طلبك بأعلى جودة.</p>
+    <section class="hero-banner" id="heroBanner">
+      <img id="heroBannerImg" class="hero-banner-img" alt="بانر المطعم" />
+      <div class="hero-banner-overlay"></div>
+      <div class="hero-banner-content">
+        <h1 id="heroTitle">وجبات طازجة تُحضّر خصيصاً لك</h1>
+        <p id="heroSubtitle">اطلب الآن واستمتع بأسرع توصيل وأقوى العروض اليومية من مطبخنا.</p>
+      </div>
     </section>
 
     <div class="toolbar">
@@ -144,17 +188,32 @@
     <div>
       <strong id="cartCount">0 أصناف</strong> — <span id="cartTotal">0 ج.م</span>
     </div>
-    <button class="btn" id="checkoutBtn">إرسال الطلب عبر واتساب</button>
+    <button class="btn" id="checkoutBtn" style="background:#ea580c;">إرسال الطلب عبر واتساب</button>
   </div>
 
   <script>
     const SUPABASE_URL = "https://lzuwtlpyqrwqurqodima.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dXd0bHB5cXJ3cXVycW9kaW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4NjAsImV4cCI6MjExMjI0NTg2MH0.zndjuY7oA4hDDtY8uzKnb8OZzdBiSEH9nybS4UpSA8s";
+    const STORAGE_BUCKET = "restaurant-images";
+    const CACHE_KEY = "restaurant_public_cache_v6";
 
-    const CACHE_KEY = "restaurant_public_cache_v4";
     const supabaseClient = (SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
+
+    function resolveImageUrl(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (!str) return "";
+      if (str.startsWith("http://") || str.startsWith("https://") || str.startsWith("data:")) {
+        return str;
+      }
+      let cleanPath = str.replace(/^\/+/, "");
+      if (cleanPath.startsWith(STORAGE_BUCKET + "/")) {
+        cleanPath = cleanPath.slice(STORAGE_BUCKET.length + 1);
+      }
+      return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${cleanPath}`;
+    }
 
     let state = {
       settings: {
@@ -164,11 +223,12 @@
         address: "",
         delivery_fee: 0,
         is_open: true,
-        primary_color: "#ea580c",
-        banner_enabled: false,
+        primary_color: "#18181b",
+        banner_enabled: true,
         banner_text: "",
-        hero_title: "أهلاً بك في قائمتنا",
-        hero_subtitle: "اختر أصنافك المفضلة وسيتم تجهيز طلبك بأعلى جودة.",
+        banner_url: "",
+        hero_title: "وجبات طازجة تُحضّر خصيصاً لك",
+        hero_subtitle: "اطلب الآن واستمتع بأسرع توصيل وأقوى العروض اليومية من مطبخنا.",
         logo_url: ""
       },
       categories: [],
@@ -186,7 +246,7 @@
       document.title = s.restaurant_name || "منيو المطعم";
       document.getElementById("restaurantName").textContent = s.restaurant_name || "مطعمنا";
       document.getElementById("restaurantTagline").textContent = s.tagline || "";
-      document.getElementById("heroTitle").textContent = s.hero_title || "أهلاً بك في قائمتنا";
+      document.getElementById("heroTitle").textContent = s.hero_title || "وجبات طازجة تُحضّر خصيصاً لك";
       document.getElementById("heroSubtitle").textContent = s.hero_subtitle || "";
       document.getElementById("deliveryFeeBadge").textContent = `توصيل: ${Number(s.delivery_fee || 0)} ج.م`;
 
@@ -195,17 +255,34 @@
       statusEl.textContent = isOpen ? "مفتوح" : "مغلق حالياً";
       statusEl.classList.toggle("closed", !isOpen);
 
-      const bannerEl = document.getElementById("topBanner");
-      if (s.banner_enabled && s.banner_text) {
-        bannerEl.textContent = s.banner_text;
-        bannerEl.style.display = "block";
+      /* التحكم في البانر الرئيسي (البطاقة المحددة في الصورة) */
+      const heroBannerEl = document.getElementById("heroBanner");
+      const showHeroBanner = s.banner_enabled !== false;
+      heroBannerEl.style.display = showHeroBanner ? "flex" : "none";
+
+      const heroImg = document.getElementById("heroBannerImg");
+      const resolvedBanner = resolveImageUrl(s.banner_url);
+      if (resolvedBanner) {
+        heroImg.src = resolvedBanner;
+        heroImg.style.display = "block";
       } else {
-        bannerEl.style.display = "none";
+        heroImg.removeAttribute("src");
+        heroImg.style.display = "none";
+      }
+
+      /* شريط تنبيه علوي اختياري إذا تم إدخال نص له */
+      const tickerEl = document.getElementById("topTicker");
+      if (s.banner_text && String(s.banner_text).trim()) {
+        tickerEl.textContent = s.banner_text.trim();
+        tickerEl.style.display = "block";
+      } else {
+        tickerEl.style.display = "none";
       }
 
       const logoEl = document.getElementById("brandLogo");
-      if (s.logo_url) {
-        logoEl.innerHTML = `<img src="${s.logo_url}" alt="logo" />`;
+      const resolvedLogo = resolveImageUrl(s.logo_url);
+      if (resolvedLogo) {
+        logoEl.innerHTML = `<img src="${resolvedLogo}" alt="logo" />`;
       } else {
         logoEl.textContent = (s.restaurant_name || "م").trim().charAt(0) || "م";
       }
@@ -250,19 +327,22 @@
       }
       empty.style.display = "none";
 
-      grid.innerHTML = filtered.map(item => `
-        <article class="card">
-          <div>
-            ${item.image_url ? `<img src="${item.image_url}" alt="${item.name}" />` : ""}
-            <h3 style="margin-top:10px; font-size:1.08rem;">${item.name}</h3>
-            <p style="color:var(--muted); font-size:0.9rem; margin-top:4px;">${item.description || ""}</p>
-          </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <span class="price">${Number(item.price || 0)} ج.م</span>
-            <button class="btn" onclick="addToCart('${item.id}')">أضف للطلب</button>
-          </div>
-        </article>
-      `).join("");
+      grid.innerHTML = filtered.map(item => {
+        const imgSrc = resolveImageUrl(item.image_url);
+        return `
+          <article class="card">
+            <div>
+              ${imgSrc ? `<img src="${imgSrc}" alt="${item.name}" />` : ""}
+              <h3 style="margin-top:12px; font-size:1.12rem; font-weight:800;">${item.name}</h3>
+              <p style="color:var(--muted); font-size:0.9rem; margin-top:4px;">${item.description || ""}</p>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="price">${Number(item.price || 0)} ج.م</span>
+              <button class="btn" onclick="addToCart('${item.id}')">أضف للطلب</button>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     function addToCart(itemId) {
