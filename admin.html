@@ -136,21 +136,21 @@
           <label for="tPrimaryHex">اللون الأساسي للثيم</label>
           <div class="color-box">
             <input type="color" id="tPrimaryPicker" value="#18181b" />
-            <input type="text" id="tPrimaryHex" value="#18181b" />
+            <input type="text" id="tPrimaryHex" value="#18181b" dir="ltr" style="text-align:left;" />
           </div>
         </div>
         <div>
           <label for="tAccentHex">لون التمييز والأزرار</label>
           <div class="color-box">
             <input type="color" id="tAccentPicker" value="#ea580c" />
-            <input type="text" id="tAccentHex" value="#ea580c" />
+            <input type="text" id="tAccentHex" value="#ea580c" dir="ltr" style="text-align:left;" />
           </div>
         </div>
         <div>
           <label for="tBgHex">لون الخلفية للثيم</label>
           <div class="color-box">
             <input type="color" id="tBgPicker" value="#ffffff" />
-            <input type="text" id="tBgHex" value="#ffffff" />
+            <input type="text" id="tBgHex" value="#ffffff" dir="ltr" style="text-align:left;" />
           </div>
         </div>
       </div>
@@ -631,8 +631,12 @@
       setMsg("themeMsg", "تمت استعادة ألوان الثيم الافتراضية.");
     });
 
+    const themeChannel = (typeof BroadcastChannel !== "undefined")
+      ? new BroadcastChannel("mashawi_themes_channel")
+      : null;
+
     document.getElementById("saveThemeBtn").addEventListener("click", async () => {
-      const k = document.getElementById("adminThemeSelect").value;
+      const k = document.getElementById("adminThemeSelect").value || "theme_01";
       const cur = getThemeColors(k);
       const pVal = normalizeHex(document.getElementById("tPrimaryHex").value) || cur.primary;
       const aVal = normalizeHex(document.getElementById("tAccentHex").value) || cur.accent;
@@ -640,20 +644,36 @@
 
       state.settings.active_theme = k;
       state.settings.theme_colors[k] = { primary: pVal, accent: aVal, bg: bVal };
-      saveLocalThemeCfg({ active_theme: k, theme_colors: state.settings.theme_colors });
+      const cfgPayload = { active_theme: k, theme_colors: state.settings.theme_colors, updatedAt: Date.now() };
+      saveLocalThemeCfg(cfgPayload);
+      try { themeChannel?.postMessage(cfgPayload); } catch (e) {}
+      syncThemeInputs(k);
       renderThemeTiles();
 
+      let cloudSaved = false;
+      let cloudNote = "";
       if (supabaseClient) {
-        const { error } = await supabaseClient.from("restaurant_settings").update({
+        const fullRes = await supabaseClient.from("restaurant_settings").update({
           active_theme: k,
           theme_colors: state.settings.theme_colors,
           primary_color: pVal
-        }).eq("id", 1);
-        if (error) {
-          await supabaseClient.from("restaurant_settings").update({ primary_color: pVal }).eq("id", 1);
+        }).eq("id", 1).select();
+
+        if (!fullRes.error && Array.isArray(fullRes.data) && fullRes.data.length > 0) {
+          cloudSaved = true;
+        } else {
+          const fallbackRes = await supabaseClient.from("restaurant_settings").update({
+            primary_color: pVal
+          }).eq("id", 1).select();
+          if (!fallbackRes.error && Array.isArray(fallbackRes.data) && fallbackRes.data.length > 0) {
+            cloudSaved = true;
+            cloudNote = " (تم حفظ اللون الأساسي في قاعدة البيانات؛ أضف عمودي active_theme و theme_colors في Supabase لحفظ اختيار الثيم سحابياً أيضاً)";
+          } else {
+            cloudNote = " (تم الحفظ محلياً والتطبيق الفوري على المتصفح؛ تحقق من صلاحيات جدول restaurant_settings في Supabase)";
+          }
         }
       }
-      setMsg("themeMsg", "تم حفظ الثيم وألوانه وتطبيقه فوراً على واجهة العملاء.");
+      setMsg("themeMsg", `تم حفظ الثيم (${THEME_PRESETS[k]?.label || k}) وألوانه وتطبيقه فوراً${cloudNote}`, true);
     });
 
     // رفع الصور ومعاينتها
@@ -952,15 +972,31 @@
       a.click();
     });
 
-    // التبويبات
+    // التبويبات (مربوطة بشكل مباشر ومفوض لضمان الاستجابة دائماً)
+    function activateAdminTab(targetId) {
+      if (!targetId) return;
+      const allTabs = ["themesTab", "settingsTab", "categoriesTab", "itemsTab", "driversTab", "reportsTab"];
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === targetId);
+      });
+      allTabs.forEach(id => {
+        const sec = document.getElementById(id);
+        if (sec) sec.style.display = (id === targetId) ? "block" : "none";
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (btn) {
+        e.preventDefault();
+        activateAdminTab(btn.getAttribute("data-tab"));
+      }
+    });
+
     document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["themesTab", "settingsTab", "categoriesTab", "itemsTab", "driversTab", "reportsTab"].forEach(id => {
-          document.getElementById(id).style.display = (id === target) ? "block" : "none";
-        });
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        activateAdminTab(btn.getAttribute("data-tab"));
       });
     });
 
